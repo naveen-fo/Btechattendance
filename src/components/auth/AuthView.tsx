@@ -88,7 +88,7 @@ export function AuthView({ onSuccess }: AuthViewProps) {
       <div className="hidden flex-col justify-between bg-[#0F172A] px-12 py-12 text-white lg:col-span-5 lg:flex">
         <div>
           <span className="font-display text-lg font-bold tracking-tight text-white">
-            CampusLedger
+            Attendance
           </span>
           <h1 className="mt-12 max-w-md text-4xl font-bold leading-tight tracking-tight text-white">
             Semester attendance for B.Tech departments.
@@ -128,7 +128,7 @@ export function AuthView({ onSuccess }: AuthViewProps) {
         <div className="w-full max-w-md">
           <div className="mb-8 lg:hidden">
             <span className="font-display text-lg font-bold tracking-tight text-slate-900">
-              CampusLedger
+              Attendance
             </span>
             <p className="mt-1 text-sm text-slate-500">
               B.Tech Student Attendance Management System

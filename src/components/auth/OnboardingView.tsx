@@ -156,7 +156,7 @@ export function OnboardingView({ profile, onComplete, onSignOut, mode = 'onboard
         {!isSettings && (
           <div className="mb-8 flex items-center justify-between">
             <span className="font-display text-lg font-bold tracking-tight text-slate-900">
-              CampusLedger
+              Attendance
             </span>
             <button
               type="button"

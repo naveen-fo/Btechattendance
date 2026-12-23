@@ -33,7 +33,7 @@ export function SchemaSetupView({ onRecheck, checking, errorMessage }: SchemaSet
     <div className="min-h-screen bg-[#F7F8FA] px-4 py-10 sm:px-6 lg:py-16">
       <div className="mx-auto max-w-3xl">
         <div className="mb-8">
-          <p className="text-sm font-semibold text-[#1D4ED8]">CampusLedger</p>
+          <p className="text-sm font-semibold text-[#1D4ED8]">Attendance</p>
           <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Run the database schema in Supabase
           </h1>

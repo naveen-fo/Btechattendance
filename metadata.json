@@ -1,5 +1,5 @@
 {
-  "name": "CampusLedger — B.Tech Attendance",
+  "name": "Attendance — B.Tech Attendance",
   "description": "Full-stack B.Tech Student Attendance Management System with semester timetables, automatic present tracking, holiday exclusion, and role-based dashboards.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

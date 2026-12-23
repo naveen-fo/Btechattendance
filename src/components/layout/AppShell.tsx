@@ -44,7 +44,7 @@ export function AppShell({
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex">
         <div className="flex h-16 items-center border-b border-slate-200 px-6">
           <span className="font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap">
-            CampusLedger
+            Attendance
           </span>
         </div>
 
@@ -94,7 +94,7 @@ export function AppShell({
         <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:h-16 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <span className="font-display text-base font-bold tracking-tight text-slate-900 whitespace-nowrap lg:hidden">
-              CampusLedger
+              Attendance
             </span>
             <span className="hidden text-slate-300 lg:hidden" aria-hidden="true">
               /
