@@ -1,0 +1,158 @@
+import { LogOut, type LucideIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
+import type { Profile } from '../../types/database.ts';
+
+export interface NavItem {
+  id: string;
+  label: string;
+  shortLabel: string;
+  icon: LucideIcon;
+}
+
+interface AppShellProps {
+  profile: Profile;
+  navItems: NavItem[];
+  activeTab: string;
+  onSelectTab: (id: string) => void;
+  onSignOut: () => void;
+  pageTitle: string;
+  headerAction?: ReactNode;
+  children: ReactNode;
+}
+
+export function AppShell({
+  profile,
+  navItems,
+  activeTab,
+  onSelectTab,
+  onSignOut,
+  pageTitle,
+  headerAction,
+  children,
+}: AppShellProps) {
+  const roleLabel = profile.role === 'admin' ? 'Administrator' : 'Student';
+  const contextLine =
+    profile.role === 'admin'
+      ? profile.email
+      : profile.academic_classes
+        ? `${profile.branches?.code ?? profile.academic_classes.branches?.code ?? ''} · Sem ${profile.academic_classes.semester} · Sec ${profile.academic_classes.section}`
+        : profile.email;
+
+  return (
+    <div className="min-h-screen bg-[#F7F8FA] text-slate-900">
+      {/* Desktop Sidebar */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex">
+        <div className="flex h-16 items-center border-b border-slate-200 px-6">
+          <span className="font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap">
+            CampusLedger
+          </span>
+        </div>
+
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Main navigation">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onSelectTab(item.id)}
+                className={`flex min-h-[42px] w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
+                  active
+                    ? 'bg-[#EFF6FF] text-[#1D4ED8]'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }`}
+              >
+                <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? 'text-[#1D4ED8]' : 'text-slate-400'}`} />
+                <span className="truncate">{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="border-t border-slate-200 p-4">
+          <div className="mb-3 min-w-0">
+            <p className="truncate text-sm font-semibold text-slate-900">{profile.full_name}</p>
+            <p className="truncate text-xs text-slate-500">
+              {roleLabel} · {contextLine}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onSignOut}
+            className="flex min-h-[40px] w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap"
+          >
+            <LogOut className="h-4 w-4 shrink-0" />
+            Sign out
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content Region */}
+      <div className="lg:pl-64">
+        {/* Compact Sticky Top Bar (56px mobile = ~6.6% of 844px viewport) */}
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:h-16 lg:px-8">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="font-display text-base font-bold tracking-tight text-slate-900 whitespace-nowrap lg:hidden">
+              CampusLedger
+            </span>
+            <span className="hidden text-slate-300 lg:hidden" aria-hidden="true">
+              /
+            </span>
+            <h1 className="truncate text-base font-semibold text-slate-900 lg:text-lg">
+              {pageTitle}
+            </h1>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {headerAction}
+            <button
+              type="button"
+              onClick={onSignOut}
+              aria-label="Sign out"
+              className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 lg:hidden"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
+        </header>
+
+        {/* Scrollable Workspace */}
+        <main className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8">
+          {children}
+        </main>
+      </div>
+
+      {/* Mobile Bottom Tab Bar (58px + safe area <= 8% of viewport; total sticky < 15%) */}
+      <nav
+        aria-label="Mobile navigation"
+        className="fixed bottom-0 left-0 right-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur-sm pb-safe lg:hidden"
+      >
+        <div
+          className="grid h-[58px] items-center"
+          style={{ gridTemplateColumns: `repeat(${Math.min(navItems.length, 6)}, minmax(0, 1fr))` }}
+        >
+          {navItems.slice(0, 6).map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onSelectTab(item.id)}
+                className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 px-1 transition-colors ${
+                  active ? 'text-[#1D4ED8]' : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                <Icon className="h-5 w-5 shrink-0" />
+                <span className="truncate text-[10px] font-medium tracking-tight max-w-full">
+                  {item.shortLabel}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+}
