@@ -2,7 +2,8 @@ import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(<App />
+    <p className="made-by">✨ Created by Naveen</p>);
 
 // Makes the app installable. Skipped in development so it never serves stale files.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
