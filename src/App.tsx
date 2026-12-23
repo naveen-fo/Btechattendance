@@ -14,6 +14,7 @@ import {
   Loader2,
   LogOut,
   RefreshCw,
+  Settings,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import fixPermissionsSql from '../supabase/fix_permissions.sql?raw';
@@ -90,6 +91,7 @@ const STUDENT_NAV: NavItem[] = [
   { id: 'timetable', label: 'Timetable', shortLabel: 'Timetable', icon: CalendarClock },
   { id: 'subjects', label: 'Subjects', shortLabel: 'Subjects', icon: BookOpen },
   { id: 'report', label: 'Monthly Report', shortLabel: 'Report', icon: CalendarDays },
+  { id: 'settings', label: 'Settings', shortLabel: 'Settings', icon: Settings },
 ];
 
 const ADMIN_TITLES: Record<string, string> = {
@@ -106,6 +108,7 @@ const STUDENT_TITLES: Record<string, string> = {
   timetable: 'Semester Timetable',
   subjects: 'Subject Attendance',
   report: 'Monthly Report',
+  settings: 'Settings',
 };
 
 export default function App() {
@@ -662,6 +665,18 @@ export default function App() {
           <LoadingState rows={5} />
         ) : (
           <>
+            {activeTab === 'settings' && (
+              <OnboardingView
+                mode="settings"
+                profile={profile}
+                onComplete={(updated) => {
+                  setProfile(updated);
+                  setActiveTab('dashboard');
+                  notify('success', 'Branch and section updated.');
+                }}
+                onSignOut={handleSignOut}
+              />
+            )}
             {activeTab === 'dashboard' && (
               <StudentDashboard
                 profile={profile}

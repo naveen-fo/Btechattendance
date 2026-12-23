@@ -12,9 +12,13 @@ interface OnboardingViewProps {
   profile: Profile;
   onComplete: (updated: Profile) => void;
   onSignOut: () => void;
+  /** 'settings' renders the same form inside the student app shell. */
+  mode?: 'onboarding' | 'settings';
 }
 
-export function OnboardingView({ profile, onComplete, onSignOut }: OnboardingViewProps) {
+export function OnboardingView({ profile, onComplete, onSignOut, mode = 'onboarding' }: OnboardingViewProps) {
+  const isSettings = mode === 'settings';
+  const current = profile.academic_classes;
   const [branches, setBranches] = useState<Branch[]>([]);
   const [classes, setClasses] = useState<AcademicClass[]>([]);
   const [loading, setLoading] = useState(true);
@@ -24,9 +28,9 @@ export function OnboardingView({ profile, onComplete, onSignOut }: OnboardingVie
   const [fullName, setFullName] = useState(profile.full_name || '');
   const [rollNumber, setRollNumber] = useState(profile.roll_number || '');
   const [branchId, setBranchId] = useState(profile.branch_id || '');
-  const [academicYear, setAcademicYear] = useState('');
-  const [semester, setSemester] = useState('');
-  const [section, setSection] = useState('');
+  const [academicYear, setAcademicYear] = useState(current?.academic_year ?? '');
+  const [semester, setSemester] = useState(current ? String(current.semester) : '');
+  const [section, setSection] = useState(current?.section ?? '');
 
   const loadOptions = async () => {
     setLoading(true);
@@ -87,22 +91,25 @@ export function OnboardingView({ profile, onComplete, onSignOut }: OnboardingVie
 
   // Auto-cascade selections cleanly when parent dropdown changes
   useEffect(() => {
+    if (loading) return;
     if (!availableYears.includes(academicYear)) {
       setAcademicYear(availableYears[0] ?? '');
     }
-  }, [availableYears, academicYear]);
+  }, [loading, availableYears, academicYear]);
 
   useEffect(() => {
+    if (loading) return;
     if (!availableSemesters.map(String).includes(semester)) {
       setSemester(availableSemesters[0] ? String(availableSemesters[0]) : '');
     }
-  }, [availableSemesters, semester]);
+  }, [loading, availableSemesters, semester]);
 
   useEffect(() => {
+    if (loading) return;
     if (!availableSections.includes(section)) {
       setSection(availableSections[0] ?? '');
     }
-  }, [availableSections, section]);
+  }, [loading, availableSections, section]);
 
   const matchedClass = useMemo(
     () =>
@@ -144,29 +151,32 @@ export function OnboardingView({ profile, onComplete, onSignOut }: OnboardingVie
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F8FA] px-4 py-10 sm:px-6">
+    <div className={isSettings ? '' : 'min-h-screen bg-[#F7F8FA] px-4 py-10 sm:px-6'}>
       <div className="mx-auto max-w-xl">
-        <div className="mb-8 flex items-center justify-between">
-          <span className="font-display text-lg font-bold tracking-tight text-slate-900">
-            CampusLedger
-          </span>
-          <button
-            type="button"
-            onClick={onSignOut}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-slate-600 hover:bg-slate-200/60 hover:text-slate-900 whitespace-nowrap"
-          >
-            <LogOut className="h-4 w-4" />
-            Sign out
-          </button>
-        </div>
+        {!isSettings && (
+          <div className="mb-8 flex items-center justify-between">
+            <span className="font-display text-lg font-bold tracking-tight text-slate-900">
+              CampusLedger
+            </span>
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-slate-600 hover:bg-slate-200/60 hover:text-slate-900 whitespace-nowrap"
+            >
+              <LogOut className="h-4 w-4" />
+              Sign out
+            </button>
+          </div>
+        )}
 
         <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Set up your academic profile
+            {isSettings ? 'Branch & section' : 'Set up your academic profile'}
           </h1>
           <p className="mt-1.5 text-sm text-slate-500">
             Choose your branch, academic year, semester, and section so your dashboard loads the
             matching timetable and subjects.
+            {isSettings && ' Your dashboard and percentages will show the class you select here.'}
           </p>
 
           {error && (
@@ -319,7 +329,7 @@ export function OnboardingView({ profile, onComplete, onSignOut }: OnboardingVie
                 className="mt-2 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-[#1D4ED8] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1E40AF] disabled:opacity-50"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-                Save & open dashboard
+                {isSettings ? 'Save changes' : 'Save & open dashboard'}
               </button>
             </form>
           )}
