@@ -47,5 +47,25 @@
 .wl .wl-menu-btn{margin-left:auto;width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:#fff;font-size:24px;cursor:pointer}
 .wl .wl-menu{display:grid;padding:8px 16px 0}
 .wl .wl-menu button{min-height:48px;text-align:left;border:0;border-top:1px solid #ffffff33;background:transparent;color:#fff;font:600 16px/24px Manrope,Geist,sans-serif;cursor:pointer}
-.wl .wl-login{margin-top:32px;color:#14211f;scroll-margin-top:96px}
 .wl .wl-head .wl-brand{position:relative}
+.wl-page{background:radial-gradient(circle at 90% 0,#4a7048,transparent 45%),#0f4c47;padding:16px 0 40px}
+.wl .wl-back{min-height:44px;border:0;background:transparent;color:#fff;font:700 16px/24px Manrope,Geist,sans-serif;cursor:pointer}
+.wl .wl-login{margin-top:16px;color:#14211f;animation:flip-in .7s cubic-bezier(.22,1,.36,1) backwards}
+
+/* 3D entrance and press effects. Only transform and opacity move. */
+.wl h1{perspective:600px}
+.wl h1 .wl-line{display:block;transform-origin:50% 100%;text-shadow:0 2px 0 #0a332f,0 4px 0 #082925,0 8px 16px #0006;animation:flip-in .8s cubic-bezier(.22,1,.36,1) backwards}
+.wl h1 .wl-line:nth-child(2){animation-delay:.18s}
+.wl .wl-kicker,.wl .wl-lead{animation:rise .7s cubic-bezier(.22,1,.36,1) .3s backwards}
+.wl .wl-actions{perspective:600px}
+.wl .wl-btn{box-shadow:0 6px 0 #b87f14,0 14px 24px -8px #0008;transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s cubic-bezier(.22,1,.36,1);animation:flip-in .7s cubic-bezier(.22,1,.36,1) .45s backwards}
+.wl .wl-btn.alt{box-shadow:0 6px 0 #a63e3e,0 14px 24px -8px #0008;animation-delay:.58s}
+.wl .wl-btn:active,.btn-pop:active{transform:translateY(5px);box-shadow:0 1px 0 #0004}
+.wl .wl-photo{animation:float 6s cubic-bezier(.45,0,.55,1) infinite}
+.wl li{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+.anim-flip{animation:flip-in .8s cubic-bezier(.22,1,.36,1) backwards}
+.btn-pop{box-shadow:0 6px 0 #0002,0 14px 20px -12px #0006;transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s cubic-bezier(.22,1,.36,1);animation:flip-in .7s cubic-bezier(.22,1,.36,1) .25s backwards}
+@keyframes flip-in{from{opacity:0;transform:perspective(600px) rotateX(-70deg) translateY(24px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:none}}
+@keyframes float{0%,100%{transform:perspective(800px) rotateX(0) translateY(0)}50%{transform:perspective(800px) rotateX(4deg) translateY(-8px)}}
+@media (prefers-reduced-motion: reduce){.wl *,.anim-flip,.btn-pop{animation:none!important}}
