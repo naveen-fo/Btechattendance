@@ -1,10 +1,22 @@
 import type { User } from '@supabase/supabase-js';
 import { AlertCircle, Eye, EyeOff, Loader2 } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '../../lib/supabase.ts';
 
 interface AuthViewProps {
   onSuccess: (user: User) => void;
+}
+
+function Cube() {
+  return (
+    <div className="cube-scene" aria-hidden="true">
+      <div className="cube">
+        {['✓', '%', 'A', '★', 'N', '📅'].map((face) => (
+          <span key={face}>{face}</span>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export function AuthView({ onSuccess }: AuthViewProps) {
@@ -17,6 +29,27 @@ export function AuthView({ onSuccess }: AuthViewProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+
+  const [googleEnabled, setGoogleEnabled] = useState(false);
+
+  // Show the Google button only once the provider is switched on in Supabase.
+  useEffect(() => {
+    fetch(`${import.meta.env.VITE_SUPABASE_URL}/auth/v1/settings`, {
+      headers: { apikey: import.meta.env.VITE_SUPABASE_ANON_KEY as string },
+    })
+      .then((res) => res.json())
+      .then((settings) => setGoogleEnabled(Boolean(settings?.external?.google)))
+      .catch((err) => console.warn('[Attendance] Could not read sign-in providers:', err));
+  }, []);
+
+  const handleGoogle = async () => {
+    setError(null);
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}` },
+    });
+    if (oauthError) setError(oauthError.message);
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -85,7 +118,7 @@ export function AuthView({ onSuccess }: AuthViewProps) {
   return (
     <div className="grid min-h-screen grid-cols-1 lg:grid-cols-12">
       {/* Left Institutional Panel (desktop) */}
-      <div className="hidden flex-col justify-between bg-[#0F172A] px-12 py-12 text-white lg:col-span-5 lg:flex">
+      <div className="hidden flex-col justify-between auth-hero px-12 py-12 text-white lg:col-span-5 lg:flex">
         <div>
           <span className="font-display text-lg font-bold tracking-tight text-white">
             Attendance
@@ -99,6 +132,8 @@ export function AuthView({ onSuccess }: AuthViewProps) {
             and keeps each student&apos;s record private.
           </p>
         </div>
+
+        <Cube />
 
         <dl className="grid grid-cols-1 gap-6 border-t border-slate-800 pt-8">
           <div>
@@ -126,7 +161,8 @@ export function AuthView({ onSuccess }: AuthViewProps) {
       {/* Right Auth Form */}
       <div className="flex items-center justify-center bg-[#F7F8FA] px-5 py-10 sm:px-8 lg:col-span-7">
         <div className="w-full max-w-md">
-          <div className="mb-8 lg:hidden">
+          <div className="mb-8 text-center lg:hidden">
+            <Cube />
             <span className="font-display text-lg font-bold tracking-tight text-slate-900">
               Attendance
             </span>
@@ -198,6 +234,20 @@ export function AuthView({ onSuccess }: AuthViewProps) {
               >
                 {info}
               </div>
+            )}
+
+            {googleEnabled && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleGoogle}
+                  className="btn-3d-light mb-4 inline-flex min-h-[46px] w-full items-center justify-center gap-3 rounded-lg border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-800"
+                >
+                  <span aria-hidden="true" className="text-lg font-bold text-[#4285F4]">G</span>
+                  Continue with Google
+                </button>
+                <p className="mb-4 text-center text-xs text-slate-400">or use email</p>
+              </>
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4">

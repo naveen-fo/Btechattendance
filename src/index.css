@@ -39,3 +39,61 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Colorful 3D theme. Unlayered on purpose so it wins over Tailwind utilities.
+   Cards get depth from shadows only: a transform would break fixed pop-ups inside them. */
+html {
+  background: linear-gradient(135deg, #e0e7ff 0%, #fce7f3 45%, #cffafe 100%) fixed;
+}
+body { min-height: 100vh; }
+.bg-\[\#F7F8FA\] { background-color: transparent; }
+
+.rounded-2xl.bg-white,
+.rounded-xl.bg-white {
+  border-color: #fff;
+  box-shadow: 0 2px 0 #fff inset, 0 6px 0 #c7d2fe, 0 18px 30px -12px rgb(79 70 229 / 0.35);
+}
+
+.bg-\[\#1D4ED8\] {
+  background-image: linear-gradient(135deg, #4f46e5, #a855f7 55%, #ec4899);
+  box-shadow: 0 5px 0 #5b21b6, 0 12px 20px -8px rgb(124 58 237 / 0.6);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.btn-3d-light { box-shadow: 0 5px 0 #cbd5e1, 0 12px 20px -10px rgb(15 23 42 / 0.4); }
+button.bg-\[\#1D4ED8\]:active,
+.btn-3d-light:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #5b21b6;
+}
+
+header.sticky { background: linear-gradient(90deg, #4f46e5, #9333ea, #db2777); border: 0; }
+header.sticky h1, header.sticky span, header.sticky > div > button { color: #fff; }
+aside { background: linear-gradient(180deg, #fff, #eef2ff 60%, #fce7f3) !important; }
+
+.auth-hero { background: linear-gradient(150deg, #312e81, #7e22ce 55%, #be185d); }
+.auth-hero p, .auth-hero dd { color: #f1f5f9; }
+.auth-hero dl { border-color: rgb(255 255 255 / 0.25); }
+
+.cube-scene { perspective: 600px; width: 80px; height: 80px; margin: 24px auto; }
+.cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; animation: spin-cube 12s linear infinite; }
+.cube span {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  border: 2px solid #fff; border-radius: 12px; color: #fff; font-size: 32px; font-weight: 800;
+  background: linear-gradient(135deg, rgb(99 102 241 / 0.92), rgb(236 72 153 / 0.92));
+}
+.cube span:nth-child(1) { transform: translateZ(40px); }
+.cube span:nth-child(2) { transform: rotateY(90deg) translateZ(40px); }
+.cube span:nth-child(3) { transform: rotateY(180deg) translateZ(40px); }
+.cube span:nth-child(4) { transform: rotateY(-90deg) translateZ(40px); }
+.cube span:nth-child(5) { transform: rotateX(90deg) translateZ(40px); }
+.cube span:nth-child(6) { transform: rotateX(-90deg) translateZ(40px); }
+@keyframes spin-cube { from { transform: rotateX(-20deg) rotateY(0); } to { transform: rotateX(-20deg) rotateY(360deg); } }
+
+.made-by {
+  position: fixed; z-index: 60; right: 10px; pointer-events: none;
+  bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+  padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #fff;
+  background: linear-gradient(90deg, #f59e0b, #ec4899, #8b5cf6);
+  box-shadow: 0 3px 0 #6d28d9, 0 8px 14px -6px rgb(0 0 0 / 0.4);
+}
+@media (min-width: 1024px) { .made-by { bottom: 12px; } }
