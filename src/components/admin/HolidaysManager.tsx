@@ -166,7 +166,7 @@ export function HolidaysManager({ adminId, onNotify }: HolidaysManagerProps) {
             {holidays.map((holiday) => (
               <div
                 key={holiday.id}
-                className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-slate-50/70"
+                className="flex items-center justify-between gap-4 px-4 py-4 hover:bg-slate-50/70"
               >
                 <div className="min-w-0">
                   <p className="font-mono text-xs font-medium text-indigo-700 tabular-nums">
@@ -220,7 +220,7 @@ export function HolidaysManager({ adminId, onNotify }: HolidaysManagerProps) {
               required
               value={holidayDate}
               onChange={(e) => setHolidayDate(e.target.value)}
-              className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 px-3.5 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+              className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
             />
           </div>
           <div>
@@ -234,7 +234,7 @@ export function HolidaysManager({ adminId, onNotify }: HolidaysManagerProps) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Republic Day, Sankranti, College Fest"
-              className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 px-3.5 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+              className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
             />
           </div>
           <div>
@@ -247,7 +247,7 @@ export function HolidaysManager({ adminId, onNotify }: HolidaysManagerProps) {
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Optional circular reference or note"
-              className="mt-1.5 block w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+              className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
@@ -261,7 +261,7 @@ export function HolidaysManager({ adminId, onNotify }: HolidaysManagerProps) {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#1D4ED8] px-5 py-2 text-sm font-semibold text-white hover:bg-[#1E40AF] disabled:opacity-60"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1E40AF] disabled:opacity-60"
             >
               {saving && <Loader2 className="h-4 w-4 animate-spin" />}
               {editing ? 'Save changes' : 'Add holiday'}

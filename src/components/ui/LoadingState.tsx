@@ -6,7 +6,7 @@ export function LoadingState({ rows = 4 }: { rows?: number }) {
         {Array.from({ length: rows }).map((_, i) => (
           <div
             key={i}
-            className="flex items-center justify-between gap-4 border-b border-slate-100 px-5 py-4 last:border-b-0"
+            className="flex items-center justify-between gap-4 border-b border-slate-100 px-4 py-4 last:border-b-0"
           >
             <div className="flex-1 space-y-2">
               <div className="h-4 w-2/5 animate-pulse rounded bg-slate-200/80" />

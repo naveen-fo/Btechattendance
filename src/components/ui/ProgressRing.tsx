@@ -51,7 +51,7 @@ export function ProgressRing({
           {percentage === null ? '—' : `${percentage.toFixed(1)}%`}
         </span>
         {showLabel && (
-          <span className={`mt-0.5 text-[11px] font-medium ${status.textClass}`}>
+          <span className={`mt-0.5 text-xs font-medium ${status.textClass}`}>
             {status.label}
           </span>
         )}

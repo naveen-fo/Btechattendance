@@ -122,7 +122,7 @@ export function StudentTimetable({ profile, todayStr, timetable }: StudentTimeta
                     <td className="px-4 py-4 text-sm font-semibold text-slate-900">
                       {day.label}
                       {isToday && (
-                        <span className="block text-[11px] font-medium text-[#1D4ED8]">Today</span>
+                        <span className="block text-xs font-medium text-[#1D4ED8]">Today</span>
                       )}
                     </td>
                     {periodNumbers.map((period) => {
@@ -137,7 +137,7 @@ export function StudentTimetable({ profile, todayStr, timetable }: StudentTimeta
                               <p className="mt-0.5 text-xs font-medium text-slate-900">
                                 {slot.subjects?.name}
                               </p>
-                              <p className="mt-1 font-mono text-[10px] text-slate-500 tabular-nums">
+                              <p className="mt-1 font-mono text-xs text-slate-500 tabular-nums">
                                 {formatShortTime(slot.start_time)}–{formatShortTime(slot.end_time)}
                               </p>
                             </div>

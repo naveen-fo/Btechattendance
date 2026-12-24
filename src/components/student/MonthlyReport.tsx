@@ -119,7 +119,7 @@ export function MonthlyReport({
   return (
     <div className="space-y-6">
       {/* Month Controls & Summary Strip */}
-      <div className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:px-5">
+      <div className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:px-4">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -142,7 +142,7 @@ export function MonthlyReport({
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs tabular-nums">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs tabular-nums">
           <span className="font-semibold text-slate-900">
             Month: {monthTotals.pct === null ? '—' : `${monthTotals.pct.toFixed(1)}%`}
           </span>
@@ -157,16 +157,16 @@ export function MonthlyReport({
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Calendar Grid */}
-        <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 lg:col-span-7">
-          <div className="grid grid-cols-7 gap-1.5 text-center text-xs font-medium text-slate-500">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-4 lg:col-span-7">
+          <div className="grid grid-cols-7 gap-1 text-center text-xs font-medium text-slate-500">
             {WEEKDAY_HEADERS.map((h) => (
-              <div key={h} className="py-1.5">
+              <div key={h} className="py-1">
                 {h}
               </div>
             ))}
           </div>
 
-          <div className="mt-1 grid grid-cols-7 gap-1.5">
+          <div className="mt-1 grid grid-cols-7 gap-1">
             {Array.from({ length: leadingBlanks }).map((_, i) => (
               <div key={`blank_${i}`} className="aspect-square" />
             ))}
@@ -212,7 +212,7 @@ export function MonthlyReport({
                     {dayNum}
                   </span>
                   {subLabel && (
-                    <span className="mt-0.5 font-mono text-[10px] leading-none tabular-nums">
+                    <span className="mt-0.5 font-mono text-xs leading-none tabular-nums">
                       {subLabel}
                     </span>
                   )}
@@ -221,7 +221,7 @@ export function MonthlyReport({
             })}
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-100 pt-3 text-[11px] text-slate-500">
+          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-100 pt-3 text-xs text-slate-500">
             <span>All Present: green</span>
             <span>Partial Absent: amber</span>
             <span>Full Absent: red</span>
@@ -230,7 +230,7 @@ export function MonthlyReport({
         </div>
 
         {/* Selected Day Details */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-5">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 lg:col-span-5">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h3 className="text-sm font-semibold text-slate-900">
@@ -262,7 +262,7 @@ export function MonthlyReport({
             {!selectedEntry ? (
               <p className="text-sm text-slate-500">Select a date in the calendar to view details.</p>
             ) : selectedEntry.holiday ? (
-              <div className="flex items-start gap-2.5 rounded-lg bg-indigo-50 p-3.5 text-sm text-indigo-900">
+              <div className="flex items-start gap-2 rounded-lg bg-indigo-50 p-3 text-sm text-indigo-900">
                 <CalendarOff className="mt-0.5 h-4 w-4 shrink-0 text-indigo-700" />
                 <div>
                   <p className="font-semibold">{selectedEntry.holiday.name}</p>
@@ -312,7 +312,7 @@ export function MonthlyReport({
                             rec.status === 'absent' ? 'present' : 'absent',
                           )
                         }
-                        className={`min-h-[36px] min-w-[78px] rounded-md border px-2.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                        className={`min-h-[36px] min-w-[78px] rounded-md border px-2 text-xs font-semibold transition-colors whitespace-nowrap ${
                           rec.status === 'absent'
                             ? 'border-red-200 bg-red-50 text-red-700 hover:bg-red-100'
                             : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'

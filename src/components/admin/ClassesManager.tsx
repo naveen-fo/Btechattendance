@@ -205,31 +205,31 @@ export function ClassesManager({ onNotify }: ClassesManagerProps) {
             <table className="w-full min-w-[680px] text-left text-sm">
               <thead className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
                 <tr>
-                  <th className="px-5 py-3">Branch</th>
-                  <th className="px-5 py-3">Academic year</th>
-                  <th className="px-5 py-3">Year / Sem / Sec</th>
-                  <th className="px-5 py-3">Semester start</th>
-                  <th className="px-5 py-3">Timezone</th>
-                  <th className="px-5 py-3 text-right">Actions</th>
+                  <th className="px-4 py-3">Branch</th>
+                  <th className="px-4 py-3">Academic year</th>
+                  <th className="px-4 py-3">Year / Sem / Sec</th>
+                  <th className="px-4 py-3">Semester start</th>
+                  <th className="px-4 py-3">Timezone</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filtered.map((cls) => (
                   <tr key={cls.id} className="hover:bg-slate-50/70">
-                    <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#1D4ED8]">
+                    <td className="px-4 py-3 font-mono text-xs font-semibold text-[#1D4ED8]">
                       {cls.branches?.code ?? '—'}
                     </td>
-                    <td className="px-5 py-3.5 font-mono text-xs text-slate-700 tabular-nums">
+                    <td className="px-4 py-3 font-mono text-xs text-slate-700 tabular-nums">
                       {cls.academic_year}
                     </td>
-                    <td className="px-5 py-3.5 font-medium text-slate-900">
+                    <td className="px-4 py-3 font-medium text-slate-900">
                       Year {cls.year_of_study} · Sem {cls.semester} · Sec {cls.section}
                     </td>
-                    <td className="px-5 py-3.5 font-mono text-xs text-slate-600 tabular-nums">
+                    <td className="px-4 py-3 font-mono text-xs text-slate-600 tabular-nums">
                       {cls.semester_start_date}
                     </td>
-                    <td className="px-5 py-3.5 font-mono text-xs text-slate-600">{cls.timezone}</td>
-                    <td className="px-5 py-3.5">
+                    <td className="px-4 py-3 font-mono text-xs text-slate-600">{cls.timezone}</td>
+                    <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-1">
                         <button
                           type="button"
@@ -273,7 +273,7 @@ export function ClassesManager({ onNotify }: ClassesManagerProps) {
               required
               value={branchId}
               onChange={(e) => setBranchId(e.target.value)}
-              className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+              className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
             >
               {branches.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -295,7 +295,7 @@ export function ClassesManager({ onNotify }: ClassesManagerProps) {
                 value={academicYear}
                 onChange={(e) => setAcademicYear(e.target.value)}
                 placeholder="e.g. 2026-27"
-                className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 px-3.5 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+                className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
               />
             </div>
             <div>
@@ -310,7 +310,7 @@ export function ClassesManager({ onNotify }: ClassesManagerProps) {
                 value={section}
                 onChange={(e) => setSection(e.target.value)}
                 placeholder="e.g. A, B, C"
-                className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 px-3.5 uppercase text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+                className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 px-3 uppercase text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
               />
             </div>
           </div>
@@ -324,7 +324,7 @@ export function ClassesManager({ onNotify }: ClassesManagerProps) {
                 id="cls-year"
                 value={yearOfStudy}
                 onChange={(e) => setYearOfStudy(Number(e.target.value))}
-                className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+                className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
               >
                 {[1, 2, 3, 4].map((y) => (
                   <option key={y} value={y}>
@@ -341,7 +341,7 @@ export function ClassesManager({ onNotify }: ClassesManagerProps) {
                 id="cls-sem"
                 value={semester}
                 onChange={(e) => setSemester(Number(e.target.value))}
-                className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+                className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
               >
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
                   <option key={s} value={s}>
@@ -363,7 +363,7 @@ export function ClassesManager({ onNotify }: ClassesManagerProps) {
                 required
                 value={semesterStartDate}
                 onChange={(e) => setSemesterStartDate(e.target.value)}
-                className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 px-3.5 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+                className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
               />
             </div>
             <div>
@@ -374,7 +374,7 @@ export function ClassesManager({ onNotify }: ClassesManagerProps) {
                 id="cls-tz"
                 value={timezone}
                 onChange={(e) => setTimezone(e.target.value)}
-                className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+                className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
               >
                 {COMMON_TIMEZONES.map((tz) => (
                   <option key={tz} value={tz}>
@@ -396,7 +396,7 @@ export function ClassesManager({ onNotify }: ClassesManagerProps) {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#1D4ED8] px-5 py-2 text-sm font-semibold text-white hover:bg-[#1E40AF] disabled:opacity-60"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1E40AF] disabled:opacity-60"
             >
               {saving && <Loader2 className="h-4 w-4 animate-spin" />}
               {editing ? 'Save changes' : 'Create class'}

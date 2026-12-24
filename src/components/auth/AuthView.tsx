@@ -144,13 +144,13 @@ export function AuthView({ onSuccess }: AuthViewProps) {
             </dd>
           </div>
           <div>
-            <dt className="text-sm font-semibold text-white">Holiday-excluded percentages</dt>
+            <dt className="text-sm font-semibold text-white">Percentages that skip holidays</dt>
             <dd className="mt-1 text-sm text-slate-400">
               Declared holidays are locked automatically and removed from total conducted classes.
             </dd>
           </div>
           <div>
-            <dt className="text-sm font-semibold text-white">Class-isolated timetables</dt>
+            <dt className="text-sm font-semibold text-white">A separate timetable per class</dt>
             <dd className="mt-1 text-sm text-slate-400">
               Branch, academic year, semester, and section updates reach matching students right
               away.
@@ -160,7 +160,7 @@ export function AuthView({ onSuccess }: AuthViewProps) {
       </div>
 
       {/* Right Auth Form */}
-      <div className={`flex items-center justify-center bg-[#F7F8FA] px-5 py-10 sm:px-8 ${passwordOpen ? 'max-lg:pb-[55vh]' : ''} lg:col-span-7`}>
+      <div className={`flex items-center justify-center bg-[#F7F8FA] px-4 py-10 sm:px-8 ${passwordOpen ? 'max-lg:pb-[55vh]' : ''} lg:col-span-7`}>
         <div className="w-full max-w-md">
           <div className="mb-8 text-center lg:hidden">
             <Cube />
@@ -187,7 +187,7 @@ export function AuthView({ onSuccess }: AuthViewProps) {
             {error && (
               <div
                 role="alert"
-                className="mb-4 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800"
+                className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-700" />
                 <span>{error}</span>
@@ -197,7 +197,7 @@ export function AuthView({ onSuccess }: AuthViewProps) {
             {info && (
               <div
                 role="status"
-                className="mb-4 rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-sm text-blue-900"
+                className="mb-4 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-900"
               >
                 {info}
               </div>
@@ -208,7 +208,7 @@ export function AuthView({ onSuccess }: AuthViewProps) {
                 <button
                   type="button"
                   onClick={handleGoogle}
-                  className="btn-3d-light mb-4 inline-flex min-h-[46px] w-full items-center justify-center gap-3 rounded-lg border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-800"
+                  className="btn-3d-light mb-4 inline-flex min-h-[46px] w-full items-center justify-center gap-3 rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-800"
                 >
                   <span aria-hidden="true" className="text-lg font-bold text-[#4285F4]">G</span>
                   Continue with Google
@@ -241,7 +241,7 @@ export function AuthView({ onSuccess }: AuthViewProps) {
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="e.g. Aarav Reddy"
-                      className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
+                      className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
                     />
                   </div>
                   <div>
@@ -257,7 +257,7 @@ export function AuthView({ onSuccess }: AuthViewProps) {
                       value={rollNumber}
                       onChange={(e) => setRollNumber(e.target.value)}
                       placeholder="e.g. 23CSE104"
-                      className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3.5 font-mono text-sm uppercase text-slate-900 placeholder:font-sans placeholder:normal-case placeholder:text-slate-400 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
+                      className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-sm uppercase text-slate-900 placeholder:font-sans placeholder:normal-case placeholder:text-slate-400 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
                     />
                   </div>
                 </>
@@ -276,7 +276,7 @@ export function AuthView({ onSuccess }: AuthViewProps) {
                   onFocus={() => setPasswordOpen(true)}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@college.edu"
-                  className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
+                  className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
                 />
               </div>
 
@@ -285,7 +285,7 @@ export function AuthView({ onSuccess }: AuthViewProps) {
                   <label htmlFor="password" className="block text-sm font-medium text-slate-700">
                     Password
                   </label>
-                  <div className="relative mt-1.5">
+                  <div className="relative mt-1">
                     <input
                       id="password"
                       type={showPassword ? 'text' : 'password'}
@@ -295,7 +295,7 @@ export function AuthView({ onSuccess }: AuthViewProps) {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder={mode === 'login' ? 'Enter password' : 'At least 6 characters'}
-                      className="block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white pl-3.5 pr-11 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
+                      className="block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white pl-3 pr-11 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
                     />
                     <button
                       type="button"
@@ -312,14 +312,14 @@ export function AuthView({ onSuccess }: AuthViewProps) {
               <button
                 type="submit"
                 disabled={loading}
-                className="mt-2 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-[#1D4ED8] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1E40AF] disabled:opacity-60"
+                className="mt-2 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1E40AF] disabled:opacity-60"
               >
                 {loading && <Loader2 className="h-4 w-4 animate-spin" />}
                 {mode === 'login' ? 'Sign in' : 'Create account'}
               </button>
             </form>
 
-            <p className="mt-5 text-center text-sm text-slate-500">
+            <p className="mt-4 text-center text-sm text-slate-500">
               {mode === 'login' ? 'New student?' : 'Already have an account?'}{' '}
               <button
                 type="button"
@@ -334,7 +334,7 @@ export function AuthView({ onSuccess }: AuthViewProps) {
               </button>
             </p>
 
-            <p className="mt-5 text-center text-xs text-slate-500">
+            <p className="mt-4 text-center text-xs text-slate-500">
               Admin accounts are assigned automatically to authorized college administrators.
             </p>
           </div>

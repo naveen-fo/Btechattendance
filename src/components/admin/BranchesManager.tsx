@@ -138,7 +138,7 @@ export function BranchesManager({ onNotify }: BranchesManagerProps) {
             {branches.map((branch) => (
               <div
                 key={branch.id}
-                className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-slate-50/70"
+                className="flex items-center justify-between gap-4 px-4 py-4 hover:bg-slate-50/70"
               >
                 <div className="min-w-0">
                   <p className="font-mono text-xs font-semibold text-[#1D4ED8]">{branch.code}</p>
@@ -186,7 +186,7 @@ export function BranchesManager({ onNotify }: BranchesManagerProps) {
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="e.g. CSE, AI&ML, ECE"
-              className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 px-3.5 font-mono text-sm uppercase text-slate-900 placeholder:font-sans placeholder:normal-case focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
+              className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 px-3 font-mono text-sm uppercase text-slate-900 placeholder:font-sans placeholder:normal-case focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
             />
           </div>
           <div>
@@ -200,7 +200,7 @@ export function BranchesManager({ onNotify }: BranchesManagerProps) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Computer Science & Engineering"
-              className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 px-3.5 text-sm text-slate-900 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
+              className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
@@ -214,7 +214,7 @@ export function BranchesManager({ onNotify }: BranchesManagerProps) {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#1D4ED8] px-5 py-2 text-sm font-semibold text-white hover:bg-[#1E40AF] disabled:opacity-60"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1E40AF] disabled:opacity-60"
             >
               {saving && <Loader2 className="h-4 w-4 animate-spin" />}
               {editing ? 'Save changes' : 'Create branch'}
