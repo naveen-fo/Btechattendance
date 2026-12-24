@@ -1,5 +1,5 @@
-.wl{position:fixed;inset:0;z-index:80;overflow-y:auto;overscroll-behavior:contain;background:#f8fafd;color:#0f1b2d;font-family:Manrope,Geist,system-ui,sans-serif}
-.wl *{box-sizing:border-box;margin:0;padding:0}
+.wl{min-height:100vh;background:#f8fafd;color:#0f1b2d;font-family:Manrope,Geist,system-ui,sans-serif}
+.wl :where(:not(.wl-login *)){box-sizing:border-box;margin:0;padding:0}
 .wl-in{max-width:640px;margin:0 auto;padding:0 16px}
 .wl .wl-head{position:sticky;top:0;z-index:5;background:#f8fafd;border-bottom:1px solid #dde3ec;padding:12px 0}
 .wl-brand{display:flex;align-items:center;gap:12px;font-size:18px;line-height:28px;font-weight:700}
@@ -47,3 +47,5 @@
 .wl .wl-menu-btn{margin-left:auto;width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:#fff;font-size:24px;cursor:pointer}
 .wl .wl-menu{display:grid;padding:8px 16px 0}
 .wl .wl-menu button{min-height:48px;text-align:left;border:0;border-top:1px solid #ffffff33;background:transparent;color:#fff;font:600 16px/24px Manrope,Geist,sans-serif;cursor:pointer}
+.wl .wl-login{margin-top:32px;color:#14211f;scroll-margin-top:96px}
+.wl .wl-head .wl-brand{position:relative}

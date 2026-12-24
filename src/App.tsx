@@ -26,7 +26,8 @@ import { SubjectsManager } from './components/admin/SubjectsManager.tsx';
 import { TimetableBuilder } from './components/admin/TimetableBuilder.tsx';
 import { AuthView } from './components/auth/AuthView.tsx';
 import { OnboardingView } from './components/auth/OnboardingView.tsx';
-import { showWelcomeAgain } from './components/welcome/WelcomeGate.tsx';
+import { HomeWelcome } from './components/welcome/HomeWelcome.tsx';
+import { WelcomeView } from './components/welcome/WelcomeView.tsx';
 import { Avatar } from './components/ui/Avatar.tsx';
 import { AppShell, type NavItem } from './components/layout/AppShell.tsx';
 import { SchemaSetupView } from './components/setup/SchemaSetupView.tsx';
@@ -157,6 +158,8 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<string>('dashboard');
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
+  const [entered, setEntered] = useState(false);
+
   // Each tab change is a history entry, so the back button steps through tabs.
   const selectTab = useCallback((id: string) => {
     const state = window.history.state;
@@ -169,6 +172,8 @@ export default function App() {
   const homeTab = profile?.role === 'admin' ? 'overview' : 'dashboard';
   useEffect(() => {
     const onPop = (e: PopStateEvent) => {
+      // Going back past the first tab returns to the inside welcome page.
+      setEntered(Boolean(e.state?.app));
       if (e.state?.app) setActiveTab(e.state.tab ?? homeTab);
     };
     window.addEventListener('popstate', onPop);
@@ -448,6 +453,7 @@ export default function App() {
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
+    setEntered(false);
     inFlightProfileUidRef.current = null;
     currentSessionUidRef.current = null;
     setProfile(null);
@@ -455,6 +461,13 @@ export default function App() {
     setProfileNeedsPermissions(false);
     setProfileLoading(false);
     setSessionUser(null);
+  };
+
+  const openFromWelcome = (tab: string) => {
+    window.history.pushState({ app: true, tab }, '');
+    setActiveTab(tab);
+    setEntered(true);
+    window.scrollTo(0, 0);
   };
 
   const handleCopyFixSql = async () => {
@@ -530,13 +543,14 @@ export default function App() {
   if (!sessionUser) {
     return (
       <>
-        <AuthView
-          onSuccess={async (user) => {
-            showWelcomeAgain();
-            setSessionUser(user);
-            await loadAuthenticatedProfile(user, true);
-          }}
-        />
+        <WelcomeView>
+          <AuthView
+            onSuccess={async (user) => {
+              setSessionUser(user);
+              await loadAuthenticatedProfile(user, true);
+            }}
+          />
+        </WelcomeView>
         <Toast toast={toast} onDismiss={() => setToast(null)} />
       </>
     );
@@ -641,6 +655,24 @@ export default function App() {
           Loading your account...
         </div>
       </div>
+    );
+  }
+
+  if (!entered) {
+    return (
+      <>
+        <HomeWelcome
+          profile={profile}
+          avatarUrl={avatarUrl}
+          percentage={
+            profile.role === 'student' && summary.totalConducted > 0
+              ? (summary.totalPresent / summary.totalConducted) * 100
+              : null
+          }
+          onOpen={openFromWelcome}
+        />
+        <Toast toast={toast} onDismiss={() => setToast(null)} />
+      </>
     );
   }
 
