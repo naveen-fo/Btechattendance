@@ -27,7 +27,7 @@ import { TimetableBuilder } from './components/admin/TimetableBuilder.tsx';
 import { AuthView } from './components/auth/AuthView.tsx';
 import { OnboardingView } from './components/auth/OnboardingView.tsx';
 import { HomeWelcome } from './components/welcome/HomeWelcome.tsx';
-import { WelcomeView } from './components/welcome/WelcomeView.tsx';
+import { SignedOut } from './components/welcome/SignedOut.tsx';
 import { Avatar } from './components/ui/Avatar.tsx';
 import { AppShell, type NavItem } from './components/layout/AppShell.tsx';
 import { SchemaSetupView } from './components/setup/SchemaSetupView.tsx';
@@ -543,14 +543,14 @@ export default function App() {
   if (!sessionUser) {
     return (
       <>
-        <WelcomeView>
+        <SignedOut>
           <AuthView
             onSuccess={async (user) => {
               setSessionUser(user);
               await loadAuthenticatedProfile(user, true);
             }}
           />
-        </WelcomeView>
+        </SignedOut>
         <Toast toast={toast} onDismiss={() => setToast(null)} />
       </>
     );
