@@ -85,6 +85,7 @@ const ADMIN_NAV: NavItem[] = [
   { id: 'subjects', label: 'Subjects', shortLabel: 'Subjects', icon: BookOpen },
   { id: 'timetable', label: 'Timetable', shortLabel: 'Timetable', icon: CalendarClock },
   { id: 'holidays', label: 'Holidays', shortLabel: 'Holidays', icon: CalendarOff },
+  { id: 'settings', label: 'Profile', shortLabel: 'Profile', icon: Settings },
 ];
 
 const STUDENT_NAV: NavItem[] = [
@@ -102,6 +103,7 @@ const ADMIN_TITLES: Record<string, string> = {
   subjects: 'Subjects',
   timetable: 'Semester Timetable',
   holidays: 'Holiday Management',
+  settings: 'Profile',
 };
 
 const STUDENT_TITLES: Record<string, string> = {
@@ -111,6 +113,32 @@ const STUDENT_TITLES: Record<string, string> = {
   report: 'Monthly Report',
   settings: 'Profile',
 };
+
+function ProfileCard({
+  profile,
+  avatarUrl,
+  onSignOut,
+}: {
+  profile: Profile;
+  avatarUrl?: string;
+  onSignOut: () => void;
+}) {
+  return (
+    <div className="mx-auto mb-5 flex max-w-xl flex-col items-center rounded-2xl border border-slate-200 bg-white p-6 text-center">
+      <Avatar url={avatarUrl} name={profile.full_name} className="h-24 w-24 text-4xl" />
+      <p className="mt-3 text-lg font-bold">{profile.full_name}</p>
+      <p className="break-all text-sm text-slate-500">{profile.email}</p>
+      <button
+        type="button"
+        onClick={onSignOut}
+        className="btn-3d-light mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-200 bg-white px-6 text-sm font-semibold text-red-700"
+      >
+        <LogOut className="h-4 w-4" />
+        Log out
+      </button>
+    </div>
+  );
+}
 
 export default function App() {
   const [booting, setBooting] = useState(true);
@@ -629,6 +657,9 @@ export default function App() {
           {activeTab === 'subjects' && <SubjectsManager onNotify={notify} />}
           {activeTab === 'timetable' && <TimetableBuilder onNotify={notify} />}
           {activeTab === 'holidays' && <HolidaysManager adminId={profile.id} onNotify={notify} />}
+          {activeTab === 'settings' && (
+            <ProfileCard profile={profile} avatarUrl={avatarUrl} onSignOut={handleSignOut} />
+          )}
         </AppShell>
         <Toast toast={toast} onDismiss={() => setToast(null)} />
       </>
@@ -652,7 +683,7 @@ export default function App() {
             disabled={studentLoading || !profile.class_id}
             onClick={() => profile.class_id && loadStudentData(profile.id, profile.class_id)}
             aria-label="Sync attendance and timetable"
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 whitespace-nowrap shrink-0"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-white/40 bg-white/20 px-3 text-xs font-medium text-white transition-colors hover:bg-white/30 disabled:opacity-50 whitespace-nowrap shrink-0"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${studentLoading ? 'animate-spin' : ''}`} />
             <span className="hidden sm:inline">Refresh</span>
@@ -673,11 +704,7 @@ export default function App() {
         ) : (
           <>
             {activeTab === 'settings' && (
-              <div className="mx-auto mb-5 flex max-w-xl flex-col items-center rounded-2xl border border-slate-200 bg-white p-6 text-center">
-                <Avatar url={avatarUrl} name={profile.full_name} className="h-24 w-24 text-4xl" />
-                <p className="mt-3 text-lg font-bold">{profile.full_name}</p>
-                <p className="break-all text-sm text-slate-500">{profile.email}</p>
-              </div>
+              <ProfileCard profile={profile} avatarUrl={avatarUrl} onSignOut={handleSignOut} />
             )}
             {activeTab === 'settings' && (
               <OnboardingView

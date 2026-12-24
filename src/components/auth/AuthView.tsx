@@ -26,6 +26,7 @@ export function AuthView({ onSuccess }: AuthViewProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [passwordOpen, setPasswordOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -183,40 +184,6 @@ export function AuthView({ onSuccess }: AuthViewProps) {
               </p>
             </div>
 
-            {/* Interactive Segmented Toggle */}
-            <div className="mb-6 grid grid-cols-2 rounded-lg bg-slate-100 p-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('login');
-                  setError(null);
-                  setInfo(null);
-                }}
-                className={`min-h-[40px] rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
-                  mode === 'login'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Sign in
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('register');
-                  setError(null);
-                  setInfo(null);
-                }}
-                className={`min-h-[40px] rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
-                  mode === 'register'
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Register
-              </button>
-            </div>
-
             {error && (
               <div
                 role="alert"
@@ -296,38 +263,41 @@ export function AuthView({ onSuccess }: AuthViewProps) {
                   required
                   autoComplete="email"
                   value={email}
+                  onFocus={() => setPasswordOpen(true)}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@college.edu"
                   className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
                 />
               </div>
 
-              <div>
-                <label htmlFor="password" className="block text-sm font-medium text-slate-700">
-                  Password
-                </label>
-                <div className="relative mt-1.5">
-                  <input
-                    id="password"
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    minLength={mode === 'register' ? 6 : undefined}
-                    autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder={mode === 'login' ? 'Enter password' : 'At least 6 characters'}
-                    className="block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white pl-3.5 pr-11 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 hover:text-slate-700"
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
+              {passwordOpen && (
+                <div>
+                  <label htmlFor="password" className="block text-sm font-medium text-slate-700">
+                    Password
+                  </label>
+                  <div className="relative mt-1.5">
+                    <input
+                      id="password"
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      minLength={mode === 'register' ? 6 : undefined}
+                      autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder={mode === 'login' ? 'Enter password' : 'At least 6 characters'}
+                      className="block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white pl-3.5 pr-11 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 hover:text-slate-700"
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
                 </div>
-              </div>
+              )}
 
               <button
                 type="submit"
@@ -338,6 +308,21 @@ export function AuthView({ onSuccess }: AuthViewProps) {
                 {mode === 'login' ? 'Sign in' : 'Create account'}
               </button>
             </form>
+
+            <p className="mt-5 text-center text-sm text-slate-500">
+              {mode === 'login' ? 'New student?' : 'Already have an account?'}{' '}
+              <button
+                type="button"
+                onClick={() => {
+                  setMode(mode === 'login' ? 'register' : 'login');
+                  setError(null);
+                  setInfo(null);
+                }}
+                className="font-semibold text-[#1D4ED8] underline"
+              >
+                {mode === 'login' ? 'Register' : 'Sign in'}
+              </button>
+            </p>
 
             <p className="mt-5 text-center text-xs text-slate-500">
               Admin accounts are assigned automatically to authorized college administrators.
