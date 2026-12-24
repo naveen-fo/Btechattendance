@@ -1,21 +1,24 @@
-.wl{min-height:100vh;background:#f5f4ef;color:#14211f;font-family:Geist,system-ui,sans-serif}
+.wl{min-height:100vh;background:#f8fafd;color:#0f1b2d;font-family:Manrope,Geist,system-ui,sans-serif}
 .wl *{box-sizing:border-box;margin:0;padding:0}
-.wl-top{background:radial-gradient(circle at 85% 8%,#3d6148,transparent 42%),#0f4c47;color:#fff;padding:24px 24px 32px}
-.wl-in{max-width:640px;margin:0 auto}
-.wl-brand{display:flex;align-items:center;gap:16px}
-.wl-brand img{width:56px;height:56px;border-radius:12px}
-.wl .wl-name{font:700 30px/36px Montserrat,Geist,sans-serif}
-.wl .wl-tag{color:#f4b63f;font-size:12px;line-height:16px;font-weight:700;letter-spacing:.14em}
-.wl h1{font:700 30px/36px Montserrat,Geist,sans-serif;margin:24px 0 16px}
-.wl .wl-lead{color:#c9dcd8;font-size:16px;line-height:24px}
-.wl .wl-art{display:block;width:100%;height:auto;margin-top:24px}
-.wl .wl-body{padding:32px 24px 128px}
-.wl h2{font:700 24px/32px Montserrat,Geist,sans-serif;margin-bottom:16px}
-.wl ul{list-style:none;display:grid;gap:12px;margin-bottom:32px}
-.wl li{background:#fff;border:1px solid #e4e1d6;border-radius:16px;padding:16px}
-.wl li b{display:block;font-size:16px;line-height:24px;color:#0f4c47}
-.wl li span{font-size:14px;line-height:20px;color:#53625f}
-.wl-bar{position:fixed;left:0;right:0;bottom:0;padding:12px 24px calc(8px + env(safe-area-inset-bottom,0px));background:#f5f4ef;z-index:70;text-align:center}
-.wl .wl-bar button{display:block;width:100%;max-width:640px;margin:0 auto 8px;min-height:52px;border:0;border-radius:12px;background:#0f4c47;color:#fff;font:700 18px/28px Montserrat,Geist,sans-serif;cursor:pointer}
-.wl .wl-bar p{font-size:12px;line-height:16px;color:#53625f}
+.wl-in{max-width:640px;margin:0 auto;padding:0 16px}
+.wl .wl-head{position:sticky;top:0;z-index:5;background:#f8fafd;border-bottom:1px solid #dde3ec;padding:12px 0}
+.wl-brand{display:flex;align-items:center;gap:12px;font-size:18px;line-height:28px;font-weight:700}
+.wl-brand img{width:40px;height:40px;border-radius:8px}
+.wl .wl-kicker{margin-top:32px;color:#0969da;font-size:12px;line-height:16px;font-weight:700;letter-spacing:.04em}
+.wl h1{font-size:36px;line-height:40px;font-weight:700;margin-top:16px}
+.wl .wl-lead{margin-top:16px;color:#384457;font-size:18px;line-height:28px}
+.wl-actions{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-top:32px}
+.wl .wl-btn{min-height:48px;padding:8px 32px;border-radius:8px;font:600 16px/24px Manrope,Geist,sans-serif;cursor:pointer;border:1px solid #0969da;background:#0969da;color:#fff}
+.wl .wl-btn.alt{background:#fff;color:#0f1b2d;border-color:#dde3ec}
+.wl .wl-calc{margin-top:16px;background:#fff;border:1px solid #dde3ec;border-radius:12px;padding:16px;display:grid;gap:12px}
+.wl .wl-calc label{display:grid;gap:4px;font-size:14px;line-height:20px;font-weight:600}
+.wl .wl-calc input{min-height:44px;padding:0 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;width:100%}
+.wl .wl-result{font-size:16px;line-height:24px;font-weight:600}
+.wl .wl-photo{display:block;width:100%;max-width:720px;height:auto;margin:32px auto}
+.wl ul{list-style:none;border-top:1px solid #dde3ec}
+.wl li{display:flex;gap:16px;padding:24px 0;border-bottom:1px solid #dde3ec}
+.wl-ico{flex:none;width:40px;height:40px;border-radius:8px;background:#dfeffc;color:#0b3a66;display:flex;align-items:center;justify-content:center}
+.wl li b{display:block;font-size:18px;line-height:28px}
+.wl li span.t{display:block;margin-top:4px;font-size:16px;line-height:24px;color:#526078}
+.wl .wl-foot{padding:32px 16px 80px;text-align:center;font-size:12px;line-height:16px;color:#526078}
 .wl ~ .made-by{display:none}
