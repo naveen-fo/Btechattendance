@@ -1,0 +1,21 @@
+.wl{min-height:100vh;background:#f5f4ef;color:#14211f;font-family:Geist,system-ui,sans-serif}
+.wl *{box-sizing:border-box;margin:0;padding:0}
+.wl-top{background:radial-gradient(circle at 85% 8%,#3d6148,transparent 42%),#0f4c47;color:#fff;padding:24px 24px 32px}
+.wl-in{max-width:640px;margin:0 auto}
+.wl-brand{display:flex;align-items:center;gap:16px}
+.wl-brand img{width:56px;height:56px;border-radius:12px}
+.wl .wl-name{font:700 30px/36px Montserrat,Geist,sans-serif}
+.wl .wl-tag{color:#f4b63f;font-size:12px;line-height:16px;font-weight:700;letter-spacing:.14em}
+.wl h1{font:700 30px/36px Montserrat,Geist,sans-serif;margin:24px 0 16px}
+.wl .wl-lead{color:#c9dcd8;font-size:16px;line-height:24px}
+.wl .wl-art{display:block;width:100%;height:auto;margin-top:24px}
+.wl .wl-body{padding:32px 24px 128px}
+.wl h2{font:700 24px/32px Montserrat,Geist,sans-serif;margin-bottom:16px}
+.wl ul{list-style:none;display:grid;gap:12px;margin-bottom:32px}
+.wl li{background:#fff;border:1px solid #e4e1d6;border-radius:16px;padding:16px}
+.wl li b{display:block;font-size:16px;line-height:24px;color:#0f4c47}
+.wl li span{font-size:14px;line-height:20px;color:#53625f}
+.wl-bar{position:fixed;left:0;right:0;bottom:0;padding:12px 24px calc(8px + env(safe-area-inset-bottom,0px));background:#f5f4ef;z-index:70;text-align:center}
+.wl .wl-bar button{display:block;width:100%;max-width:640px;margin:0 auto 8px;min-height:52px;border:0;border-radius:12px;background:#0f4c47;color:#fff;font:700 18px/28px Montserrat,Geist,sans-serif;cursor:pointer}
+.wl .wl-bar p{font-size:12px;line-height:16px;color:#53625f}
+.wl ~ .made-by{display:none}
