@@ -26,6 +26,7 @@ import { SubjectsManager } from './components/admin/SubjectsManager.tsx';
 import { TimetableBuilder } from './components/admin/TimetableBuilder.tsx';
 import { AuthView } from './components/auth/AuthView.tsx';
 import { OnboardingView } from './components/auth/OnboardingView.tsx';
+import { Avatar } from './components/ui/Avatar.tsx';
 import { AppShell, type NavItem } from './components/layout/AppShell.tsx';
 import { SchemaSetupView } from './components/setup/SchemaSetupView.tsx';
 import { MonthlyReport } from './components/student/MonthlyReport.tsx';
@@ -91,7 +92,7 @@ const STUDENT_NAV: NavItem[] = [
   { id: 'timetable', label: 'Timetable', shortLabel: 'Timetable', icon: CalendarClock },
   { id: 'subjects', label: 'Subjects', shortLabel: 'Subjects', icon: BookOpen },
   { id: 'report', label: 'Monthly Report', shortLabel: 'Report', icon: CalendarDays },
-  { id: 'settings', label: 'Settings', shortLabel: 'Settings', icon: Settings },
+  { id: 'settings', label: 'Profile', shortLabel: 'Profile', icon: Settings },
 ];
 
 const ADMIN_TITLES: Record<string, string> = {
@@ -108,7 +109,7 @@ const STUDENT_TITLES: Record<string, string> = {
   timetable: 'Semester Timetable',
   subjects: 'Subject Attendance',
   report: 'Monthly Report',
-  settings: 'Settings',
+  settings: 'Profile',
 };
 
 export default function App() {
@@ -610,6 +611,7 @@ export default function App() {
     return (
       <>
         <AppShell
+          avatarUrl={avatarUrl}
           profile={profile}
           navItems={ADMIN_NAV}
           activeTab={activeTab}
@@ -633,6 +635,7 @@ export default function App() {
   return (
     <>
       <AppShell
+        avatarUrl={avatarUrl}
         profile={profile}
         navItems={STUDENT_NAV}
         activeTab={activeTab}
@@ -665,6 +668,13 @@ export default function App() {
           <LoadingState rows={5} />
         ) : (
           <>
+            {activeTab === 'settings' && (
+              <div className="mx-auto mb-5 flex max-w-xl flex-col items-center rounded-2xl border border-slate-200 bg-white p-6 text-center">
+                <Avatar url={avatarUrl} name={profile.full_name} className="h-24 w-24 text-4xl" />
+                <p className="mt-3 text-lg font-bold">{profile.full_name}</p>
+                <p className="break-all text-sm text-slate-500">{profile.email}</p>
+              </div>
+            )}
             {activeTab === 'settings' && (
               <OnboardingView
                 mode="settings"
@@ -718,3 +728,7 @@ export default function App() {
     </>
   );
 }
+  // Google sign-in supplies the account photo; email logins have none.
+  const avatarUrl = (sessionUser?.user_metadata?.avatar_url ??
+    sessionUser?.user_metadata?.picture) as string | undefined;
+

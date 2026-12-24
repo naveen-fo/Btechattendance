@@ -1,6 +1,7 @@
 import { LogOut, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { Profile } from '../../types/database.ts';
+import { Avatar } from '../ui/Avatar.tsx';
 
 export interface NavItem {
   id: string;
@@ -17,6 +18,7 @@ interface AppShellProps {
   onSignOut: () => void;
   pageTitle: string;
   headerAction?: ReactNode;
+  avatarUrl?: string;
   children: ReactNode;
 }
 
@@ -28,6 +30,7 @@ export function AppShell({
   onSignOut,
   pageTitle,
   headerAction,
+  avatarUrl,
   children,
 }: AppShellProps) {
   const roleLabel = profile.role === 'admin' ? 'Administrator' : 'Student';
@@ -63,7 +66,11 @@ export function AppShell({
                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
-                <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? 'text-[#1D4ED8]' : 'text-slate-400'}`} />
+                {item.id === 'settings' ? (
+                  <Avatar url={avatarUrl} name={profile.full_name} className="h-[18px] w-[18px] text-[10px]" />
+                ) : (
+                  <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? 'text-[#1D4ED8]' : 'text-slate-400'}`} />
+                )}
                 <span className="truncate">{item.label}</span>
               </button>
             );
@@ -106,6 +113,7 @@ export function AppShell({
 
           <div className="flex items-center gap-2 shrink-0">
             {headerAction}
+            <Avatar url={avatarUrl} name={profile.full_name} className="h-9 w-9 text-sm ring-2 ring-white" />
             <button
               type="button"
               onClick={onSignOut}
@@ -144,7 +152,11 @@ export function AppShell({
                   active ? 'text-[#1D4ED8]' : 'text-slate-500 hover:text-slate-800'
                 }`}
               >
-                <Icon className="h-5 w-5 shrink-0" />
+                {item.id === 'settings' ? (
+                  <Avatar url={avatarUrl} name={profile.full_name} className="h-5 w-5 text-[11px]" />
+                ) : (
+                  <Icon className="h-5 w-5 shrink-0" />
+                )}
                 <span className="truncate text-[10px] font-medium tracking-tight max-w-full">
                   {item.shortLabel}
                 </span>
