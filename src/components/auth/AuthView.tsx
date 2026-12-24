@@ -7,18 +7,6 @@ interface AuthViewProps {
   onSuccess: (user: User) => void;
 }
 
-function Cube() {
-  return (
-    <div className="cube-scene" aria-hidden="true">
-      <div className="cube">
-        {['✓', '%', 'A', '★', 'N', '📅'].map((face) => (
-          <span key={face}>{face}</span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export function AuthView({ onSuccess }: AuthViewProps) {
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [fullName, setFullName] = useState('');
@@ -134,7 +122,7 @@ export function AuthView({ onSuccess }: AuthViewProps) {
           </p>
         </div>
 
-        <Cube />
+        <img src={`${import.meta.env.BASE_URL}img/hero.svg`} alt="" width={640} height={380} className="my-6 h-auto w-full max-w-md" />
 
         <dl className="grid grid-cols-1 gap-6 border-t border-slate-800 pt-8">
           <div>
@@ -163,7 +151,7 @@ export function AuthView({ onSuccess }: AuthViewProps) {
       <div className={`flex items-center justify-center bg-[#F7F8FA] px-4 py-10 sm:px-8 ${passwordOpen ? 'max-lg:pb-[55vh]' : ''} lg:col-span-7`}>
         <div className="w-full max-w-md">
           <div className="mb-8 text-center lg:hidden">
-            <Cube />
+            <img src={`${import.meta.env.BASE_URL}img/hero.svg`} alt="" width={640} height={380} className="mb-4 h-auto w-full" />
             <span className="font-display text-lg font-bold tracking-tight text-slate-900">
               Attendance
             </span>
