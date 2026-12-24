@@ -32,15 +32,24 @@ export function WelcomeView({ onStart }: { onStart: () => void }) {
       <header className="wl-head">
         <div className="wl-in wl-brand">
           <img src={`${base}icons/icon-192.png?v=2`} alt="" />
-          Attendance
+          <span>
+            Attendance
+            <small>B.TECH ATTENDANCE</small>
+          </span>
         </div>
       </header>
 
+      <div className="wl-hero">
       <div className="wl-in">
         <p className="wl-kicker">FOR ENGINEERING STUDENTS ACROSS INDIA</p>
-        <h1>B.Tech Attendance</h1>
+        <h1>
+          Every class, counted.
+          <br />
+          Every day, on record.
+        </h1>
         <p className="wl-lead">
-          Know where you stand. Plan every class with a clearer view of your semester attendance.
+          Mark attendance in seconds, track your percentage semester by semester, and never be
+          caught short before the exam hall.
         </p>
         <div className="wl-actions">
           <button type="button" className="wl-btn" onClick={onStart}>
@@ -72,7 +81,10 @@ export function WelcomeView({ onStart }: { onStart: () => void }) {
         )}
       </div>
 
+      <div className="wl-in">
       <img className="wl-photo" src={`${base}img/students.jpg`} alt="Three college students studying with a laptop" width={720} height={409} />
+      </div>
+      </div>
 
       <div className="wl-in">
         <ul>
