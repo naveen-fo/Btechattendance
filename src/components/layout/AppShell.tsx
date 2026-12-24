@@ -114,14 +114,6 @@ export function AppShell({
           <div className="flex items-center gap-2 shrink-0">
             {headerAction}
             <Avatar url={avatarUrl} name={profile.full_name} className="h-9 w-9 text-sm ring-2 ring-white" />
-            <button
-              type="button"
-              onClick={onSignOut}
-              aria-label="Sign out"
-              className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 lg:hidden"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
           </div>
         </header>
 
@@ -138,9 +130,9 @@ export function AppShell({
       >
         <div
           className="grid h-[58px] items-center"
-          style={{ gridTemplateColumns: `repeat(${Math.min(navItems.length, 6)}, minmax(0, 1fr))` }}
+          style={{ gridTemplateColumns: `repeat(${navItems.length}, minmax(0, 1fr))` }}
         >
-          {navItems.slice(0, 6).map((item) => {
+          {navItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (
