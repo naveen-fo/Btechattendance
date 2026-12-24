@@ -1,3 +1,4 @@
+import { isNative, nativeGoogleSignIn } from '../../lib/native.ts';
 import type { User } from '@supabase/supabase-js';
 import { AlertCircle, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
@@ -33,6 +34,11 @@ export function AuthView({ onSuccess }: AuthViewProps) {
 
   const handleGoogle = async () => {
     setError(null);
+    if (isNative) {
+      const nativeError = await nativeGoogleSignIn();
+      if (nativeError) setError(nativeError.message);
+      return;
+    }
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}` },

@@ -195,7 +195,7 @@ export function AppShell({
         </header>
 
         {/* Scrollable Workspace */}
-        <main id="main" className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8">
+        <main id="main" key={activeTab} className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8">
           {children}
         </main>
       </div>

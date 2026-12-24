@@ -99,3 +99,28 @@ aside { background: linear-gradient(180deg, #fff, #eef2ff 60%, #fce7f3) !importa
 /* Tapping or holding text should not select it (stops the phone's search popup). */
 body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 input, textarea, select, pre { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+
+/* Entrance and press animations on every screen. Fill mode "backwards" leaves no
+   transform behind, so pop-ups inside cards keep working. */
+main:not(.wl) > *, main > div > section, [role="dialog"] > div, aside nav button, nav[aria-label="Menu"] > * {
+  animation: screen-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+main:not(.wl) > *:nth-child(2), nav[aria-label="Menu"] > *:nth-child(2) { animation-delay: 0.12s; }
+main:not(.wl) > *:nth-child(3), nav[aria-label="Menu"] > *:nth-child(3) { animation-delay: 0.24s; }
+main:not(.wl) > *:nth-child(4), nav[aria-label="Menu"] > *:nth-child(4) { animation-delay: 0.36s; }
+main:not(.wl) > *:nth-child(n + 5), nav[aria-label="Menu"] > *:nth-child(n + 5) { animation-delay: 0.48s; }
+main li, main tbody tr { animation: screen-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards; }
+@keyframes screen-in {
+  from { opacity: 0; transform: perspective(700px) rotateX(-18deg) translateY(32px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  main *, [role="dialog"] > div, aside nav button, nav[aria-label="Menu"] > * { animation: none !important; }
+}
+
+/* Android app only: keep headers below the phone's status bar. */
+html.native { --top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)); }
+html.native header.sticky { padding-top: var(--top); height: calc(3.5rem + var(--top)); }
+html.native .wl .wl-head { padding-top: calc(12px + var(--top)); }
+html.native .wl-page, html.native nav[aria-label="Menu"] { padding-top: calc(16px + var(--top)); }
+html.native main.min-h-screen:not(.wl) { padding-top: calc(32px + var(--top)); }
