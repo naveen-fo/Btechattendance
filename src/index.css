@@ -95,3 +95,7 @@ aside { background: linear-gradient(180deg, #fff, #eef2ff 60%, #fce7f3) !importa
   box-shadow: 0 3px 0 #6d28d9, 0 8px 14px -6px rgb(0 0 0 / 0.4);
 }
 @media (min-width: 1024px) { .made-by { bottom: 12px; } }
+
+/* Tapping or holding text should not select it (stops the phone's search popup). */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, select, pre { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
