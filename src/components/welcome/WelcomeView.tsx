@@ -31,7 +31,7 @@ export function WelcomeView({ onStart }: { onStart: () => void }) {
     <main className="wl">
       <header className="wl-head">
         <div className="wl-in wl-brand">
-          <img src={`${base}icons/icon-192.png?v=2`} alt="" />
+          <img src={`${base}icons/icon-192.png?v=3`} alt="" />
           <span>
             Attendance
             <small>B.TECH ATTENDANCE</small>
