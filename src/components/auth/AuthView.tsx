@@ -160,7 +160,7 @@ export function AuthView({ onSuccess }: AuthViewProps) {
       </div>
 
       {/* Right Auth Form */}
-      <div className="flex items-center justify-center bg-[#F7F8FA] px-5 py-10 sm:px-8 lg:col-span-7">
+      <div className={`flex items-center justify-center bg-[#F7F8FA] px-5 py-10 sm:px-8 ${passwordOpen ? 'max-lg:pb-[55vh]' : ''} lg:col-span-7`}>
         <div className="w-full max-w-md">
           <div className="mb-8 text-center lg:hidden">
             <Cube />
@@ -217,7 +217,17 @@ export function AuthView({ onSuccess }: AuthViewProps) {
               </>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form
+              onSubmit={handleSubmit}
+              // Lift the tapped box above the phone keyboard, after the keyboard has opened.
+              onFocus={(e) => {
+                const field = e.target;
+                if (field instanceof HTMLInputElement) {
+                  window.setTimeout(() => field.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
+                }
+              }}
+              className="space-y-4 [&_input]:scroll-mt-24"
+            >
               {mode === 'register' && (
                 <>
                   <div>
