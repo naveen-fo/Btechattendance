@@ -427,6 +427,10 @@ export default function App() {
     }
   };
 
+  // Google sign-in supplies the account photo; email logins have none.
+  const avatarUrl = (sessionUser?.user_metadata?.avatar_url ??
+    sessionUser?.user_metadata?.picture) as string | undefined;
+
   // 1. Missing env config
   if (!isSupabaseConfigured) {
     return (
@@ -728,7 +732,4 @@ export default function App() {
     </>
   );
 }
-  // Google sign-in supplies the account photo; email logins have none.
-  const avatarUrl = (sessionUser?.user_metadata?.avatar_url ??
-    sessionUser?.user_metadata?.picture) as string | undefined;
 
