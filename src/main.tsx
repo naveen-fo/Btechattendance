@@ -1,12 +1,9 @@
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
-import { WelcomeGate } from './components/welcome/WelcomeGate.tsx';
 import './index.css';
 
 createRoot(document.getElementById('root')!).render(<>
-    <WelcomeGate>
-      <App />
-    </WelcomeGate>
+    <App />
     <p className="made-by">✨ Created by Naveen</p>
   </>,
 );

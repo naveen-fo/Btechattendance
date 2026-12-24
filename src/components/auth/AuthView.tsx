@@ -105,61 +105,7 @@ export function AuthView({ onSuccess }: AuthViewProps) {
   };
 
   return (
-    <div className="grid min-h-screen grid-cols-1 lg:grid-cols-12">
-      {/* Left Institutional Panel (desktop) */}
-      <div className="hidden flex-col justify-between auth-hero px-12 py-12 text-white lg:col-span-5 lg:flex">
-        <div>
-          <span className="font-display text-lg font-bold tracking-tight text-white">
-            Attendance
-          </span>
-          <h1 className="mt-12 max-w-md text-4xl font-bold leading-tight tracking-tight text-white">
-            Semester attendance for B.Tech departments.
-          </h1>
-          <p className="mt-4 max-w-md text-base leading-relaxed text-slate-300">
-            Configure each semester timetable once across Monday to Friday. Every scheduled period
-            defaults to Present up to today in your college timezone, excludes declared holidays,
-            and keeps each student&apos;s record private.
-          </p>
-        </div>
-
-        <img src={`${import.meta.env.BASE_URL}img/hero.svg`} alt="" width={640} height={380} className="my-6 h-auto w-full max-w-md" />
-
-        <dl className="grid grid-cols-1 gap-6 border-t border-slate-800 pt-8">
-          <div>
-            <dt className="text-sm font-semibold text-white">Automatic present tracking</dt>
-            <dd className="mt-1 text-sm text-slate-400">
-              Students mark individual subjects or an entire day absent only when they miss class.
-            </dd>
-          </div>
-          <div>
-            <dt className="text-sm font-semibold text-white">Percentages that skip holidays</dt>
-            <dd className="mt-1 text-sm text-slate-400">
-              Declared holidays are locked automatically and removed from total conducted classes.
-            </dd>
-          </div>
-          <div>
-            <dt className="text-sm font-semibold text-white">A separate timetable per class</dt>
-            <dd className="mt-1 text-sm text-slate-400">
-              Branch, academic year, semester, and section updates reach matching students right
-              away.
-            </dd>
-          </div>
-        </dl>
-      </div>
-
-      {/* Right Auth Form */}
-      <div className={`flex items-center justify-center bg-[#F7F8FA] px-4 py-10 sm:px-8 ${passwordOpen ? 'max-lg:pb-[55vh]' : ''} lg:col-span-7`}>
-        <div className="w-full max-w-md">
-          <div className="mb-8 text-center lg:hidden">
-            <img src={`${import.meta.env.BASE_URL}img/hero.svg`} alt="" width={640} height={380} className="mb-4 h-auto w-full" />
-            <span className="font-display text-lg font-bold tracking-tight text-slate-900">
-              Attendance
-            </span>
-            <p className="mt-1 text-sm text-slate-500">
-              B.Tech Student Attendance Management System
-            </p>
-          </div>
-
+    <div className={passwordOpen ? 'max-lg:pb-[40vh]' : ''}>
           <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
             <div className="mb-6">
               <h2 className="text-xl font-bold tracking-tight text-slate-900">
@@ -326,8 +272,6 @@ export function AuthView({ onSuccess }: AuthViewProps) {
               Admin accounts are assigned automatically to authorized college administrators.
             </p>
           </div>
-        </div>
-      </div>
     </div>
   );
 }

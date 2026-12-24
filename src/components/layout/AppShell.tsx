@@ -1,5 +1,5 @@
-import { LogOut, type LucideIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { LogOut, Menu, X, type LucideIcon } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { Profile } from '../../types/database.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 
@@ -40,6 +40,20 @@ export function AppShell({
       : profile.academic_classes
         ? `${profile.branches?.code ?? profile.academic_classes.branches?.code ?? ''} · Sem ${profile.academic_classes.semester} · Sec ${profile.academic_classes.section}`
         : profile.email;
+
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // The back button closes the menu.
+  useEffect(() => {
+    const onPop = () => setMenuOpen(false);
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  const openMenu = () => {
+    window.history.pushState({ app: true, tab: activeTab, menu: true }, '');
+    setMenuOpen(true);
+  };
 
   return (
     <div className="min-h-screen bg-[#F7F8FA] text-slate-900">
@@ -103,11 +117,66 @@ export function AppShell({
         </div>
       </aside>
 
+      {menuOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 lg:hidden" onClick={() => window.history.back()}>
+          <nav
+            aria-label="Menu"
+            onClick={(e) => e.stopPropagation()}
+            className="flex h-full w-72 max-w-[85%] flex-col overflow-y-auto bg-white p-4"
+          >
+            <div className="mb-4 flex items-center justify-between">
+              <p className="truncate text-base font-bold text-slate-900">{profile.full_name}</p>
+              <button
+                type="button"
+                onClick={() => window.history.back()}
+                aria-label="Close menu"
+                className="flex h-11 w-11 items-center justify-center rounded-lg"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            {navItems.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  onSelectTab(item.id);
+                  setMenuOpen(false);
+                }}
+                className={`flex min-h-[48px] items-center gap-3 rounded-lg px-3 text-sm font-medium ${
+                  activeTab === item.id ? 'bg-[#EFF6FF] text-[#1D4ED8]' : 'text-slate-700'
+                }`}
+              >
+                <item.icon className="h-5 w-5" />
+                {item.label}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="mt-2 flex min-h-[48px] items-center gap-3 rounded-lg px-3 text-sm font-medium text-red-700"
+            >
+              <LogOut className="h-5 w-5" />
+              Sign out
+            </button>
+          </nav>
+        </div>
+      )}
+
       {/* Main Content Region */}
       <div className="lg:pl-64">
         {/* Compact Sticky Top Bar (56px mobile = ~6.6% of 844px viewport) */}
         <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 backdrop-blur-sm sm:px-6 lg:h-16 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={openMenu}
+              aria-label="Open menu"
+              aria-expanded={menuOpen}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg lg:hidden"
+            >
+              <Menu className="h-6 w-6 text-white" />
+            </button>
             <span className="font-display text-base font-bold tracking-tight text-slate-900 whitespace-nowrap lg:hidden">
               Attendance
             </span>

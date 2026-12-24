@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import './welcome.css';
 
 const FEATURES = [
@@ -21,9 +21,14 @@ function calcMessage(total: number, attended: number) {
   return `${percent}%. Attend the next ${needed} classes to reach ${TARGET}%.`;
 }
 
-export function WelcomeView({ onStart }: { onStart: () => void }) {
+export function WelcomeView({ children }: { children: ReactNode }) {
+  const toLogin = () => {
+    setMenuOpen(false);
+    document.getElementById('login')?.scrollIntoView({ behavior: 'smooth' });
+  };
   const base = import.meta.env.BASE_URL;
   const [showCalc, setShowCalc] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [total, setTotal] = useState('');
   const [attended, setAttended] = useState('');
 
@@ -36,7 +41,24 @@ export function WelcomeView({ onStart }: { onStart: () => void }) {
             Attendance
             <small>B.TECH ATTENDANCE</small>
           </span>
+          <button
+            type="button"
+            className="wl-menu-btn"
+            aria-label="Menu"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            {menuOpen ? '✕' : '☰'}
+          </button>
         </div>
+        {menuOpen && (
+          <nav className="wl-in wl-menu">
+            <button type="button" onClick={toLogin}>Sign in</button>
+            <button type="button" onClick={() => { setShowCalc(true); setMenuOpen(false); }}>
+              Calculate attendance
+            </button>
+          </nav>
+        )}
       </header>
 
       <div className="wl-hero">
@@ -52,8 +74,8 @@ export function WelcomeView({ onStart }: { onStart: () => void }) {
           caught short before the exam hall.
         </p>
         <div className="wl-actions">
-          <button type="button" className="wl-btn" onClick={onStart}>
-            Get started →
+          <button type="button" className="wl-btn" onClick={toLogin}>
+            Sign in ↓
           </button>
           <button
             type="button"
@@ -79,6 +101,10 @@ export function WelcomeView({ onStart }: { onStart: () => void }) {
             </p>
           </div>
         )}
+      </div>
+
+      <div id="login" className="wl-in">
+        <div className="wl-login">{children}</div>
       </div>
 
       <div className="wl-in">

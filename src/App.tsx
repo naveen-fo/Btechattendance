@@ -26,6 +26,8 @@ import { SubjectsManager } from './components/admin/SubjectsManager.tsx';
 import { TimetableBuilder } from './components/admin/TimetableBuilder.tsx';
 import { AuthView } from './components/auth/AuthView.tsx';
 import { OnboardingView } from './components/auth/OnboardingView.tsx';
+import { HomeWelcome } from './components/welcome/HomeWelcome.tsx';
+import { WelcomeView } from './components/welcome/WelcomeView.tsx';
 import { Avatar } from './components/ui/Avatar.tsx';
 import { AppShell, type NavItem } from './components/layout/AppShell.tsx';
 import { SchemaSetupView } from './components/setup/SchemaSetupView.tsx';
@@ -33,7 +35,7 @@ import { MonthlyReport } from './components/student/MonthlyReport.tsx';
 import { StudentDashboard } from './components/student/StudentDashboard.tsx';
 import { StudentSubjects } from './components/student/StudentSubjects.tsx';
 import { StudentTimetable } from './components/student/StudentTimetable.tsx';
-import { ErrorBanner } from './components/ui/EmptyState.tsx';
+import { EmptyState, ErrorBanner } from './components/ui/EmptyState.tsx';
 import { LoadingState } from './components/ui/LoadingState.tsx';
 import { Toast, type ToastMessage } from './components/ui/Toast.tsx';
 import {
@@ -156,6 +158,28 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<string>('dashboard');
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
+  const [entered, setEntered] = useState(false);
+
+  // Each tab change is a history entry, so the back button steps through tabs.
+  const selectTab = useCallback((id: string) => {
+    const state = window.history.state;
+    if (state?.menu) window.history.replaceState({ app: true, tab: id }, '');
+    else if (state?.tab !== id) window.history.pushState({ app: true, tab: id }, '');
+    setActiveTab(id);
+    window.scrollTo(0, 0);
+  }, []);
+
+  const homeTab = profile?.role === 'admin' ? 'overview' : 'dashboard';
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => {
+      // Going back past the first tab returns to the inside welcome page.
+      setEntered(Boolean(e.state?.app));
+      if (e.state?.app) setActiveTab(e.state.tab ?? homeTab);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [homeTab]);
+
   const inFlightProfileUidRef = useRef<string | null>(null);
   const currentSessionUidRef = useRef<string | null>(null);
 
@@ -176,13 +200,13 @@ export default function App() {
     setCheckingSchema(true);
     setSchemaError(null);
     try {
-      const ready = await withTimeout(checkSchemaReady(), 15000, 'Supabase connection check');
+      const ready = await withTimeout(checkSchemaReady(), 15000, 'Connection check');
       setSchemaReady(ready);
       return ready;
     } catch (err) {
       console.error('[CampusLedger] verifySchema failed:', err);
       setSchemaReady(false);
-      setSchemaError(err instanceof Error ? err.message : 'Unable to connect to Supabase.');
+      setSchemaError(err instanceof Error ? err.message : 'Unable to connect. Check your internet and try again.');
       return false;
     } finally {
       setCheckingSchema(false);
@@ -429,6 +453,7 @@ export default function App() {
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
+    setEntered(false);
     inFlightProfileUidRef.current = null;
     currentSessionUidRef.current = null;
     setProfile(null);
@@ -436,6 +461,13 @@ export default function App() {
     setProfileNeedsPermissions(false);
     setProfileLoading(false);
     setSessionUser(null);
+  };
+
+  const openFromWelcome = (tab: string) => {
+    window.history.pushState({ app: true, tab }, '');
+    setActiveTab(tab);
+    setEntered(true);
+    window.scrollTo(0, 0);
   };
 
   const handleCopyFixSql = async () => {
@@ -481,7 +513,7 @@ export default function App() {
       <div className="flex min-h-screen items-center justify-center bg-[#F7F8FA]">
         <div className="flex items-center gap-2 text-sm font-medium text-slate-600">
           <Loader2 className="h-4 w-4 animate-spin text-[#1D4ED8]" />
-          Connecting to Supabase...
+          Loading...
         </div>
       </div>
     );
@@ -511,12 +543,14 @@ export default function App() {
   if (!sessionUser) {
     return (
       <>
-        <AuthView
-          onSuccess={async (user) => {
-            setSessionUser(user);
-            await loadAuthenticatedProfile(user, true);
-          }}
-        />
+        <WelcomeView>
+          <AuthView
+            onSuccess={async (user) => {
+              setSessionUser(user);
+              await loadAuthenticatedProfile(user, true);
+            }}
+          />
+        </WelcomeView>
         <Toast toast={toast} onDismiss={() => setToast(null)} />
       </>
     );
@@ -624,17 +658,21 @@ export default function App() {
     );
   }
 
-  // 6. Student first-time academic onboarding (select branch, year, semester, section)
-  if (profile.role === 'student' && !profile.class_id) {
+  if (!entered) {
     return (
-      <OnboardingView
-        profile={profile}
-        onComplete={(updated) => {
-          setProfile(updated);
-          notify('success', 'Academic profile saved. Generating attendance up to today.');
-        }}
-        onSignOut={handleSignOut}
-      />
+      <>
+        <HomeWelcome
+          profile={profile}
+          avatarUrl={avatarUrl}
+          percentage={
+            profile.role === 'student' && summary.totalConducted > 0
+              ? (summary.totalPresent / summary.totalConducted) * 100
+              : null
+          }
+          onOpen={openFromWelcome}
+        />
+        <Toast toast={toast} onDismiss={() => setToast(null)} />
+      </>
     );
   }
 
@@ -647,11 +685,11 @@ export default function App() {
           profile={profile}
           navItems={ADMIN_NAV}
           activeTab={activeTab}
-          onSelectTab={setActiveTab}
+          onSelectTab={selectTab}
           onSignOut={handleSignOut}
           pageTitle={ADMIN_TITLES[activeTab] ?? 'Admin Panel'}
         >
-          {activeTab === 'overview' && <AdminDashboard onNavigate={setActiveTab} />}
+          {activeTab === 'overview' && <AdminDashboard onNavigate={selectTab} />}
           {activeTab === 'branches' && <BranchesManager onNotify={notify} />}
           {activeTab === 'classes' && <ClassesManager onNotify={notify} />}
           {activeTab === 'subjects' && <SubjectsManager onNotify={notify} />}
@@ -674,7 +712,7 @@ export default function App() {
         profile={profile}
         navItems={STUDENT_NAV}
         activeTab={activeTab}
-        onSelectTab={setActiveTab}
+        onSelectTab={selectTab}
         onSignOut={handleSignOut}
         pageTitle={STUDENT_TITLES[activeTab] ?? 'Student Dashboard'}
         headerAction={
@@ -699,7 +737,21 @@ export default function App() {
           </div>
         )}
 
-        {studentLoading && timetable.length === 0 ? (
+        {!profile.class_id && activeTab !== 'settings' ? (
+          <EmptyState
+            title="Choose your class"
+            description="Pick your branch, semester and section to see your timetable and attendance."
+            action={
+              <button
+                type="button"
+                onClick={() => selectTab('settings')}
+                className="min-h-[44px] rounded-lg bg-[#1D4ED8] px-4 text-sm font-semibold text-white"
+              >
+                Choose class
+              </button>
+            }
+          />
+        ) : studentLoading && timetable.length === 0 ? (
           <LoadingState rows={5} />
         ) : (
           <>
@@ -712,8 +764,8 @@ export default function App() {
                 profile={profile}
                 onComplete={(updated) => {
                   setProfile(updated);
-                  setActiveTab('dashboard');
-                  notify('success', 'Branch and section updated.');
+                  selectTab('dashboard');
+                  notify('success', 'Branch and section saved.');
                 }}
                 onSignOut={handleSignOut}
               />
@@ -730,7 +782,7 @@ export default function App() {
                 busyKey={busyKey}
                 onTogglePeriod={handleTogglePeriod}
                 onSetDayAttendance={handleSetDayAttendance}
-                onOpenReport={() => setActiveTab('report')}
+                onOpenReport={() => selectTab('report')}
               />
             )}
             {activeTab === 'timetable' && (
