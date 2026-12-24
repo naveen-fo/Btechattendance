@@ -93,7 +93,7 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
               className="flex flex-col items-start bg-white px-4 py-4 text-left transition-colors hover:bg-slate-50"
             >
               <span className="text-xs font-medium text-slate-500">{item.label}</span>
-              <span className="mt-1.5 font-mono text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">
+              <span className="mt-1 font-mono text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">
                 {item.value}
               </span>
             </button>
@@ -109,7 +109,7 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
               key={action.tab}
               type="button"
               onClick={() => onNavigate(action.tab)}
-              className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-slate-50"
+              className="flex w-full items-center justify-between gap-4 px-4 py-4 text-left transition-colors hover:bg-slate-50"
             >
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-slate-900">{action.title}</p>
@@ -129,7 +129,7 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
 
         <div className="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-white">
           {students.length === 0 ? (
-            <p className="px-5 py-8 text-center text-sm text-slate-500">
+            <p className="px-4 py-8 text-center text-sm text-slate-500">
               No students have registered yet.
             </p>
           ) : (
@@ -137,25 +137,25 @@ export function AdminDashboard({ onNavigate }: AdminDashboardProps) {
               <table className="w-full min-w-[600px] text-left text-sm">
                 <thead className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
                   <tr>
-                    <th className="px-5 py-3">Student</th>
-                    <th className="px-5 py-3">Roll no.</th>
-                    <th className="px-5 py-3">Class</th>
-                    <th className="px-5 py-3">Email</th>
+                    <th className="px-4 py-3">Student</th>
+                    <th className="px-4 py-3">Roll no.</th>
+                    <th className="px-4 py-3">Class</th>
+                    <th className="px-4 py-3">Email</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {students.map((student) => (
                     <tr key={student.id} className="hover:bg-slate-50/70">
-                      <td className="px-5 py-3 font-medium text-slate-900">{student.full_name}</td>
-                      <td className="px-5 py-3 font-mono text-xs text-slate-600 tabular-nums">
+                      <td className="px-4 py-3 font-medium text-slate-900">{student.full_name}</td>
+                      <td className="px-4 py-3 font-mono text-xs text-slate-600 tabular-nums">
                         {student.roll_number || '—'}
                       </td>
-                      <td className="px-5 py-3 text-slate-600">
+                      <td className="px-4 py-3 text-slate-600">
                         {student.academic_classes
                           ? formatClassLabel(student.academic_classes)
                           : 'Pending setup'}
                       </td>
-                      <td className="px-5 py-3 text-slate-500">{student.email}</td>
+                      <td className="px-4 py-3 text-slate-500">{student.email}</td>
                     </tr>
                   ))}
                 </tbody>

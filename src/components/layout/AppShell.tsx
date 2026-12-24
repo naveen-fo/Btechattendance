@@ -43,6 +43,13 @@ export function AppShell({
 
   return (
     <div className="min-h-screen bg-[#F7F8FA] text-slate-900">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold"
+      >
+        Skip to content
+      </a>
+
       {/* Desktop Sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex">
         <div className="flex h-16 items-center border-b border-slate-200 px-6">
@@ -60,6 +67,7 @@ export function AppShell({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectTab(item.id)}
+                aria-current={active ? 'page' : undefined}
                 className={`flex min-h-[42px] w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
                   active
                     ? 'bg-[#EFF6FF] text-[#1D4ED8]'
@@ -67,7 +75,7 @@ export function AppShell({
                 }`}
               >
                 {item.id === 'settings' ? (
-                  <Avatar url={avatarUrl} name={profile.full_name} className="h-[18px] w-[18px] text-[10px]" />
+                  <Avatar url={avatarUrl} name={profile.full_name} className="h-[18px] w-[18px] text-xs" />
                 ) : (
                   <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? 'text-[#1D4ED8]' : 'text-slate-400'}`} />
                 )}
@@ -118,7 +126,7 @@ export function AppShell({
         </header>
 
         {/* Scrollable Workspace */}
-        <main className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8">
+        <main id="main" className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8">
           {children}
         </main>
       </div>
@@ -140,16 +148,17 @@ export function AppShell({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectTab(item.id)}
+                aria-current={active ? 'page' : undefined}
                 className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 px-1 transition-colors ${
                   active ? 'text-[#1D4ED8]' : 'text-slate-500 hover:text-slate-800'
                 }`}
               >
                 {item.id === 'settings' ? (
-                  <Avatar url={avatarUrl} name={profile.full_name} className="h-5 w-5 text-[11px]" />
+                  <Avatar url={avatarUrl} name={profile.full_name} className="h-5 w-5 text-xs" />
                 ) : (
                   <Icon className="h-5 w-5 shrink-0" />
                 )}
-                <span className="truncate text-[10px] font-medium tracking-tight max-w-full">
+                <span className="truncate text-xs font-medium tracking-tight max-w-full">
                   {item.shortLabel}
                 </span>
               </button>

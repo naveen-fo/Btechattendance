@@ -22,7 +22,7 @@ export function StudentSubjects({ summary, todayStr }: StudentSubjectsProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:flex-row sm:items-center sm:p-6">
+      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:p-6">
         <div>
           <p className="text-xs font-medium text-slate-500">Overall attendance up to {todayStr}</p>
           <p className="mt-1 text-sm text-slate-600 tabular-nums">
@@ -41,11 +41,11 @@ export function StudentSubjects({ summary, todayStr }: StudentSubjectsProps) {
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
               <tr>
-                <th className="px-5 py-3">Subject</th>
+                <th className="px-4 py-3">Subject</th>
                 <th className="px-4 py-3 text-right">Conducted</th>
                 <th className="px-4 py-3 text-right">Present</th>
                 <th className="px-4 py-3 text-right">Absent</th>
-                <th className="px-5 py-3 text-right">Percentage</th>
+                <th className="px-4 py-3 text-right">Percentage</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -53,7 +53,7 @@ export function StudentSubjects({ summary, todayStr }: StudentSubjectsProps) {
                 const status = getPercentageStatus(sub.percentage);
                 return (
                   <tr key={sub.subjectId} className="hover:bg-slate-50/70">
-                    <td className="px-5 py-4">
+                    <td className="px-4 py-4">
                       <p className="font-mono text-xs font-semibold text-[#1D4ED8]">{sub.code}</p>
                       <p className="mt-0.5 font-medium text-slate-900">{sub.name}</p>
                       {sub.facultyName && (
@@ -69,7 +69,7 @@ export function StudentSubjects({ summary, todayStr }: StudentSubjectsProps) {
                     <td className="px-4 py-4 text-right font-mono text-red-700 tabular-nums">
                       {sub.absentClasses}
                     </td>
-                    <td className="px-5 py-4 text-right">
+                    <td className="px-4 py-4 text-right">
                       <p className="font-mono font-semibold text-slate-900 tabular-nums">
                         {sub.percentage === null ? '—' : `${sub.percentage.toFixed(1)}%`}
                       </p>

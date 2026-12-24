@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Geist", system-ui, -apple-system, sans-serif;
+  --font-sans: "Geist", system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
@@ -21,6 +21,19 @@
 
   button, a, select, input, textarea {
     outline-color: #1d4ed8;
+  }
+
+  :focus-visible {
+    outline: 2px solid #1d4ed8;
+    outline-offset: 2px;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button:not(:disabled):active {
+    transform: scale(0.98);
   }
 }
 
@@ -57,7 +70,7 @@ body { min-height: 100vh; }
 .bg-\[\#1D4ED8\] {
   background-image: linear-gradient(135deg, #4f46e5, #a855f7 55%, #ec4899);
   box-shadow: 0 5px 0 #5b21b6, 0 12px 20px -8px rgb(124 58 237 / 0.6);
-  transition: transform 0.1s, box-shadow 0.1s;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .btn-3d-light { box-shadow: 0 5px 0 #cbd5e1, 0 12px 20px -10px rgb(15 23 42 / 0.4); }
 button.bg-\[\#1D4ED8\]:active,
@@ -78,7 +91,7 @@ aside { background: linear-gradient(180deg, #fff, #eef2ff 60%, #fce7f3) !importa
 .cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; animation: spin-cube 12s linear infinite; }
 .cube span {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  border: 2px solid #fff; border-radius: 12px; color: #fff; font-size: 32px; font-weight: 800;
+  border: 2px solid #fff; border-radius: 12px; color: #fff; font-size: 32px; font-weight: 700;
   background: linear-gradient(135deg, rgb(99 102 241 / 0.92), rgb(236 72 153 / 0.92));
 }
 .cube span:nth-child(1) { transform: translateZ(40px); }
@@ -92,7 +105,7 @@ aside { background: linear-gradient(180deg, #fff, #eef2ff 60%, #fce7f3) !importa
 .made-by {
   position: fixed; z-index: 60; right: 10px; pointer-events: none;
   bottom: calc(66px + env(safe-area-inset-bottom, 0px));
-  padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #fff;
+  padding: 4px 12px; border-radius: 999px; font-size: 12px; line-height: 16px; font-weight: 700; color: #fff;
   background: linear-gradient(90deg, #f59e0b, #ec4899, #8b5cf6);
   box-shadow: 0 3px 0 #6d28d9, 0 8px 14px -6px rgb(0 0 0 / 0.4);
 }

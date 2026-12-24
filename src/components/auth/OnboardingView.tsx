@@ -161,7 +161,7 @@ export function OnboardingView({ profile, onComplete, onSignOut, mode = 'onboard
             <button
               type="button"
               onClick={onSignOut}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-slate-600 hover:bg-slate-200/60 hover:text-slate-900 whitespace-nowrap"
+              className="inline-flex min-h-[40px] items-center gap-1 rounded-lg px-3 text-sm font-medium text-slate-600 hover:bg-slate-200/60 hover:text-slate-900 whitespace-nowrap"
             >
               <LogOut className="h-4 w-4" />
               Sign out
@@ -173,14 +173,14 @@ export function OnboardingView({ profile, onComplete, onSignOut, mode = 'onboard
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             {isSettings ? 'Branch & section' : 'Set up your academic profile'}
           </h1>
-          <p className="mt-1.5 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-500">
             Choose your branch, academic year, semester, and section so your dashboard loads the
             matching timetable and subjects.
             {isSettings && ' Your dashboard and percentages will show the class you select here.'}
           </p>
 
           {error && (
-            <div className="mt-5">
+            <div className="mt-4">
               <ErrorBanner message={error} onRetry={classes.length === 0 ? loadOptions : undefined} />
             </div>
           )}
@@ -191,7 +191,7 @@ export function OnboardingView({ profile, onComplete, onSignOut, mode = 'onboard
               Loading academic classes...
             </div>
           ) : classes.length === 0 ? (
-            <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-600">
+            <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
               <p className="font-semibold text-slate-900">No academic classes configured yet</p>
               <p className="mt-1">
                 Ask your college administrator to add your branch, academic year, semester, and
@@ -218,7 +218,7 @@ export function OnboardingView({ profile, onComplete, onSignOut, mode = 'onboard
                     required
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
+                    className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
                   />
                 </div>
                 <div>
@@ -231,7 +231,7 @@ export function OnboardingView({ profile, onComplete, onSignOut, mode = 'onboard
                     value={rollNumber}
                     onChange={(e) => setRollNumber(e.target.value)}
                     placeholder="e.g. 23CSE104"
-                    className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3.5 font-mono text-sm uppercase text-slate-900 placeholder:font-sans placeholder:normal-case focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
+                    className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-sm uppercase text-slate-900 placeholder:font-sans placeholder:normal-case focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
                   />
                 </div>
               </div>
@@ -244,7 +244,7 @@ export function OnboardingView({ profile, onComplete, onSignOut, mode = 'onboard
                   id="onb-branch"
                   value={branchId}
                   onChange={(e) => setBranchId(e.target.value)}
-                  className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
+                  className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
                 >
                   {branches.map((b) => (
                     <option key={b.id} value={b.id}>
@@ -255,7 +255,7 @@ export function OnboardingView({ profile, onComplete, onSignOut, mode = 'onboard
               </div>
 
               {classesForBranch.length === 0 ? (
-                <p className="rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900">
+                <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
                   No semesters or sections have been added for this branch yet.
                 </p>
               ) : (
@@ -268,7 +268,7 @@ export function OnboardingView({ profile, onComplete, onSignOut, mode = 'onboard
                       id="onb-year"
                       value={academicYear}
                       onChange={(e) => setAcademicYear(e.target.value)}
-                      className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
+                      className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
                     >
                       {availableYears.map((y) => (
                         <option key={y} value={y}>
@@ -285,7 +285,7 @@ export function OnboardingView({ profile, onComplete, onSignOut, mode = 'onboard
                       id="onb-sem"
                       value={semester}
                       onChange={(e) => setSemester(e.target.value)}
-                      className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
+                      className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
                     >
                       {availableSemesters.map((s) => (
                         <option key={s} value={s}>
@@ -302,7 +302,7 @@ export function OnboardingView({ profile, onComplete, onSignOut, mode = 'onboard
                       id="onb-sec"
                       value={section}
                       onChange={(e) => setSection(e.target.value)}
-                      className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
+                      className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
                     >
                       {availableSections.map((s) => (
                         <option key={s} value={s}>
@@ -326,7 +326,7 @@ export function OnboardingView({ profile, onComplete, onSignOut, mode = 'onboard
               <button
                 type="submit"
                 disabled={saving || !matchedClass}
-                className="mt-2 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-[#1D4ED8] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1E40AF] disabled:opacity-50"
+                className="mt-2 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1E40AF] disabled:opacity-50"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 {isSettings ? 'Save changes' : 'Save & open dashboard'}

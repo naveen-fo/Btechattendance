@@ -90,14 +90,14 @@ export function SchemaSetupView({ onRecheck, checking, errorMessage }: SchemaSet
           </ol>
 
           <div className="mt-6 overflow-hidden rounded-lg border border-slate-200">
-            <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-2.5">
+            <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-2">
               <span className="font-mono text-xs font-medium text-slate-600">
                 supabase/schema.sql
               </span>
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-100 whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-md border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-100 whitespace-nowrap shrink-0"
               >
                 {copied ? <Check className="h-3.5 w-3.5 text-emerald-700" /> : <Copy className="h-3.5 w-3.5" />}
                 {copied ? 'Copied SQL' : 'Copy Schema SQL'}
@@ -117,7 +117,7 @@ export function SchemaSetupView({ onRecheck, checking, errorMessage }: SchemaSet
               type="button"
               onClick={onRecheck}
               disabled={checking}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#1D4ED8] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1E40AF] disabled:opacity-60 whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1E40AF] disabled:opacity-60 whitespace-nowrap shrink-0"
             >
               <RefreshCw className={`h-4 w-4 ${checking ? 'animate-spin' : ''}`} />
               {checking ? 'Checking...' : 'Check Database Connection'}

@@ -89,7 +89,7 @@ export function StudentDashboard({
   return (
     <div className="space-y-8">
       {/* Student Profile & Overall Attendance Hero Band */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="min-w-0">
             <p className="text-xs font-medium text-slate-500">
@@ -112,9 +112,9 @@ export function StudentDashboard({
             </p>
           </div>
 
-          <div className="flex items-center gap-5 shrink-0">
+          <div className="flex items-center gap-4 shrink-0">
             <ProgressRing percentage={summary.percentage} size={112} strokeWidth={9} />
-            <div className="space-y-1.5 text-sm">
+            <div className="space-y-1 text-sm">
               <div>
                 <p className="text-xs text-slate-500">Total conducted</p>
                 <p className="font-mono text-lg font-semibold text-slate-900 tabular-nums">
@@ -195,7 +195,7 @@ export function StudentDashboard({
         </div>
 
         {holidayForDate ? (
-          <div className="flex items-start gap-3 rounded-xl border border-indigo-200 bg-indigo-50/60 px-5 py-5 text-indigo-950">
+          <div className="flex items-start gap-3 rounded-xl border border-indigo-200 bg-indigo-50/60 px-4 py-4 text-indigo-950">
             <CalendarOff className="mt-0.5 h-5 w-5 shrink-0 text-indigo-700" />
             <div>
               <p className="text-sm font-semibold">
@@ -239,7 +239,7 @@ export function StudentDashboard({
               return (
                 <div
                   key={slot.id}
-                  className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+                  className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-4"
                 >
                   <div className="min-w-0">
                     <p className="font-mono text-xs text-slate-500 tabular-nums">
@@ -255,7 +255,7 @@ export function StudentDashboard({
                   </div>
 
                   {isLocked ? (
-                    <div className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-700 shrink-0">
+                    <div className="inline-flex items-center gap-1 text-xs font-medium text-indigo-700 shrink-0">
                       <Lock className="h-3.5 w-3.5" />
                       Locked holiday
                     </div>
@@ -265,7 +265,7 @@ export function StudentDashboard({
                         type="button"
                         disabled={isBusy}
                         onClick={() => onTogglePeriod(selectedDate, slot.id, 'present')}
-                        className={`inline-flex min-h-[40px] min-w-[92px] items-center justify-center gap-1.5 rounded-md px-3 text-xs font-semibold transition-colors disabled:opacity-60 whitespace-nowrap ${
+                        className={`inline-flex min-h-[40px] min-w-[92px] items-center justify-center gap-1 rounded-md px-3 text-xs font-semibold transition-colors disabled:opacity-60 whitespace-nowrap ${
                           status === 'present'
                             ? 'bg-white text-emerald-700 shadow-sm'
                             : 'text-slate-600 hover:text-slate-900'
@@ -278,7 +278,7 @@ export function StudentDashboard({
                         type="button"
                         disabled={isBusy}
                         onClick={() => onTogglePeriod(selectedDate, slot.id, 'absent')}
-                        className={`inline-flex min-h-[40px] min-w-[92px] items-center justify-center gap-1.5 rounded-md px-3 text-xs font-semibold transition-colors disabled:opacity-60 whitespace-nowrap ${
+                        className={`inline-flex min-h-[40px] min-w-[92px] items-center justify-center gap-1 rounded-md px-3 text-xs font-semibold transition-colors disabled:opacity-60 whitespace-nowrap ${
                           status === 'absent'
                             ? 'bg-white text-red-700 shadow-sm'
                             : 'text-slate-600 hover:text-slate-900'
@@ -299,7 +299,7 @@ export function StudentDashboard({
       {/* Subject-wise Attendance Snapshot */}
       <section className="space-y-4">
         <div className="flex items-baseline justify-between gap-4">
-          <h3 className="text-base font-semibold text-slate-900">Subject-wise attendance</h3>
+          <h3 className="text-base font-semibold text-slate-900">Attendance by subject</h3>
           <button
             type="button"
             onClick={onOpenReport}
@@ -319,7 +319,7 @@ export function StudentDashboard({
             {summary.subjectSummaries.map((sub) => {
               const st = getPercentageStatus(sub.percentage);
               return (
-                <div key={sub.subjectId} className="px-4 py-4 sm:px-5">
+                <div key={sub.subjectId} className="px-4 py-4 sm:px-4">
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
                       <p className="font-mono text-xs font-semibold text-slate-500">{sub.code}</p>

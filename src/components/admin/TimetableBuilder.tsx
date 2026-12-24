@@ -266,7 +266,7 @@ export function TimetableBuilder({ onNotify }: TimetableBuilderProps) {
                         key={period}
                         type="button"
                         onClick={() => openSlotModal(activeDay, period, slot)}
-                        className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-slate-50"
+                        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-slate-50"
                       >
                         <div className="min-w-0">
                           <p className="font-mono text-xs text-slate-500 tabular-nums">
@@ -327,7 +327,7 @@ export function TimetableBuilder({ onNotify }: TimetableBuilderProps) {
                                 <button
                                   type="button"
                                   onClick={() => openSlotModal(day.value, period, slot)}
-                                  className={`flex min-h-[78px] w-full flex-col items-start justify-between rounded-lg p-2.5 text-left transition-colors ${
+                                  className={`flex min-h-[78px] w-full flex-col items-start justify-between rounded-lg p-2 text-left transition-colors ${
                                     slot
                                       ? 'bg-[#EFF6FF]/60 hover:bg-[#EFF6FF]'
                                       : 'border border-dashed border-slate-200 text-slate-400 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-600'
@@ -343,7 +343,7 @@ export function TimetableBuilder({ onNotify }: TimetableBuilderProps) {
                                           {slot.subjects?.name}
                                         </p>
                                       </div>
-                                      <p className="mt-1.5 font-mono text-[10px] text-slate-500 tabular-nums">
+                                      <p className="mt-1 font-mono text-xs text-slate-500 tabular-nums">
                                         {formatShortTime(slot.start_time)}–{formatShortTime(slot.end_time)}
                                       </p>
                                     </>
@@ -381,7 +381,7 @@ export function TimetableBuilder({ onNotify }: TimetableBuilderProps) {
                 id="slot-day"
                 value={dayOfWeek}
                 onChange={(e) => setDayOfWeek(Number(e.target.value))}
-                className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+                className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
               >
                 {WORKING_DAYS.map((d) => (
                   <option key={d.value} value={d.value}>
@@ -405,7 +405,7 @@ export function TimetableBuilder({ onNotify }: TimetableBuilderProps) {
                     setEndTime(DEFAULT_PERIOD_TIMES[p].end);
                   }
                 }}
-                className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+                className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
               >
                 {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((p) => (
                   <option key={p} value={p}>
@@ -425,7 +425,7 @@ export function TimetableBuilder({ onNotify }: TimetableBuilderProps) {
               required
               value={subjectId}
               onChange={(e) => setSubjectId(e.target.value)}
-              className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+              className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
             >
               {subjects.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -446,7 +446,7 @@ export function TimetableBuilder({ onNotify }: TimetableBuilderProps) {
                 required
                 value={startTime}
                 onChange={(e) => setStartTime(e.target.value)}
-                className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 px-3 font-mono text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+                className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 px-3 font-mono text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
               />
             </div>
             <div>
@@ -459,7 +459,7 @@ export function TimetableBuilder({ onNotify }: TimetableBuilderProps) {
                 required
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
-                className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 px-3 font-mono text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+                className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 px-3 font-mono text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
               />
             </div>
           </div>
@@ -470,7 +470,7 @@ export function TimetableBuilder({ onNotify }: TimetableBuilderProps) {
                 type="button"
                 onClick={() => handleDeleteSlot(editingSlot.id)}
                 disabled={deletingId === editingSlot.id}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
+                className="inline-flex min-h-[44px] items-center gap-1 rounded-lg px-3 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
               >
                 <Trash2 className="h-4 w-4" />
                 Remove
@@ -490,7 +490,7 @@ export function TimetableBuilder({ onNotify }: TimetableBuilderProps) {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#1D4ED8] px-5 py-2 text-sm font-semibold text-white hover:bg-[#1E40AF] disabled:opacity-60"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1E40AF] disabled:opacity-60"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 Save period
