@@ -24,6 +24,7 @@ function calcMessage(total: number, attended: number) {
 export function WelcomeView({ onStart }: { onStart: () => void }) {
   const base = import.meta.env.BASE_URL;
   const [showCalc, setShowCalc] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [total, setTotal] = useState('');
   const [attended, setAttended] = useState('');
 
@@ -36,7 +37,24 @@ export function WelcomeView({ onStart }: { onStart: () => void }) {
             Attendance
             <small>B.TECH ATTENDANCE</small>
           </span>
+          <button
+            type="button"
+            className="wl-menu-btn"
+            aria-label="Menu"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            {menuOpen ? '✕' : '☰'}
+          </button>
         </div>
+        {menuOpen && (
+          <nav className="wl-in wl-menu">
+            <button type="button" onClick={onStart}>Sign in / Open app</button>
+            <button type="button" onClick={() => { setShowCalc(true); setMenuOpen(false); }}>
+              Calculate attendance
+            </button>
+          </nav>
+        )}
       </header>
 
       <div className="wl-hero">

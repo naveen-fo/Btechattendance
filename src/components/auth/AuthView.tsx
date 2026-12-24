@@ -33,6 +33,11 @@ export function AuthView({ onSuccess }: AuthViewProps) {
 
   const handleGoogle = async () => {
     setError(null);
+    try {
+      sessionStorage.removeItem('welcome-seen'); // show the welcome page after returning
+    } catch {
+      // Storage can be blocked.
+    }
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}` },
