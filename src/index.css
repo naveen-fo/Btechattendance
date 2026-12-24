@@ -87,21 +87,6 @@ aside { background: linear-gradient(180deg, #fff, #eef2ff 60%, #fce7f3) !importa
 .auth-hero p, .auth-hero dd { color: #f1f5f9; }
 .auth-hero dl { border-color: rgb(255 255 255 / 0.25); }
 
-.cube-scene { perspective: 600px; width: 80px; height: 80px; margin: 24px auto; }
-.cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; animation: spin-cube 12s linear infinite; }
-.cube span {
-  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  border: 2px solid #fff; border-radius: 12px; color: #fff; font-size: 32px; font-weight: 700;
-  background: linear-gradient(135deg, rgb(99 102 241 / 0.92), rgb(236 72 153 / 0.92));
-}
-.cube span:nth-child(1) { transform: translateZ(40px); }
-.cube span:nth-child(2) { transform: rotateY(90deg) translateZ(40px); }
-.cube span:nth-child(3) { transform: rotateY(180deg) translateZ(40px); }
-.cube span:nth-child(4) { transform: rotateY(-90deg) translateZ(40px); }
-.cube span:nth-child(5) { transform: rotateX(90deg) translateZ(40px); }
-.cube span:nth-child(6) { transform: rotateX(-90deg) translateZ(40px); }
-@keyframes spin-cube { from { transform: rotateX(-20deg) rotateY(0); } to { transform: rotateX(-20deg) rotateY(360deg); } }
-
 .made-by {
   position: fixed; z-index: 60; right: 10px; pointer-events: none;
   bottom: calc(66px + env(safe-area-inset-bottom, 0px));

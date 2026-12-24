@@ -1,0 +1,46 @@
+.wl{min-height:100vh;background:#f8fafd;color:#0f1b2d;font-family:Manrope,Geist,system-ui,sans-serif}
+.wl *{box-sizing:border-box;margin:0;padding:0}
+.wl-in{max-width:640px;margin:0 auto;padding:0 16px}
+.wl .wl-head{position:sticky;top:0;z-index:5;background:#f8fafd;border-bottom:1px solid #dde3ec;padding:12px 0}
+.wl-brand{display:flex;align-items:center;gap:12px;font-size:18px;line-height:28px;font-weight:700}
+.wl-brand img{width:40px;height:40px;border-radius:8px}
+.wl .wl-kicker{margin-top:32px;color:#0969da;font-size:12px;line-height:16px;font-weight:700;letter-spacing:.04em}
+.wl h1{font-size:36px;line-height:40px;font-weight:700;margin-top:16px}
+.wl .wl-lead{margin-top:16px;color:#384457;font-size:18px;line-height:28px}
+.wl-actions{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-top:32px}
+.wl .wl-btn{min-height:48px;padding:8px 32px;border-radius:8px;font:600 16px/24px Manrope,Geist,sans-serif;cursor:pointer;border:1px solid #0969da;background:#0969da;color:#fff}
+.wl .wl-btn.alt{background:#fff;color:#0f1b2d;border-color:#dde3ec}
+.wl .wl-calc{margin-top:16px;background:#fff;border:1px solid #dde3ec;border-radius:12px;padding:16px;display:grid;gap:12px}
+.wl .wl-calc label{display:grid;gap:4px;font-size:14px;line-height:20px;font-weight:600}
+.wl .wl-calc input{min-height:44px;padding:0 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;width:100%}
+.wl .wl-result{font-size:16px;line-height:24px;font-weight:600}
+.wl .wl-photo{display:block;width:100%;max-width:720px;height:auto;margin:32px auto}
+.wl ul{list-style:none;border-top:1px solid #dde3ec}
+.wl li{display:flex;gap:16px;padding:24px 0;border-bottom:1px solid #dde3ec}
+.wl-ico{flex:none;width:40px;height:40px;border-radius:8px;background:#dfeffc;color:#0b3a66;display:flex;align-items:center;justify-content:center}
+.wl li b{display:block;font-size:18px;line-height:28px}
+.wl li span.t{display:block;margin-top:4px;font-size:16px;line-height:24px;color:#526078}
+.wl .wl-foot{padding:32px 16px 80px;text-align:center;font-size:12px;line-height:16px;color:#526078}
+.wl ~ .made-by{display:none}
+
+/* Colorful theme: deep teal and amber, with a different tint on each feature. */
+.wl{background:#f5f4ef}
+.wl .wl-head{background:#0f4c47;color:#fff;border:0}
+.wl-brand small{display:block;color:#f4b63f;font-size:12px;line-height:16px;letter-spacing:.14em}
+.wl-hero{background:radial-gradient(circle at 90% 0,#4a7048,transparent 45%),#0f4c47;color:#fff;padding-bottom:32px;margin-bottom:32px;border-radius:0 0 32px 32px}
+.wl .wl-kicker{color:#f4b63f;margin-top:0}
+.wl .wl-hero{padding-top:24px}
+.wl h1{font-size:30px;line-height:36px}
+.wl .wl-lead{color:#d3e5e1;font-size:16px;line-height:24px}
+.wl .wl-btn{background:#f4b63f;border-color:#f4b63f;color:#14211f;font-weight:700}
+.wl .wl-btn.alt{background:#e86a6a;border-color:#e86a6a;color:#14211f}
+.wl .wl-calc{color:#14211f;border:0}
+.wl .wl-photo{margin:32px auto 0;border-radius:16px;border:4px solid #f4b63f}
+.wl-hero .wl-in .wl-in{padding:0}
+.wl ul{border:0;display:grid;gap:12px}
+.wl li{border:0;border-radius:16px;padding:16px;background:#fdf0cf}
+.wl li:nth-child(2){background:#d8f0e4}
+.wl li:nth-child(3){background:#e7e2fb}
+.wl li:nth-child(4){background:#fde0dc}
+.wl .wl-ico{background:#0f4c47;color:#f4b63f}
+.wl li span.t{color:#384844}

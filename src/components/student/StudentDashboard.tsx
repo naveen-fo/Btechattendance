@@ -88,6 +88,8 @@ export function StudentDashboard({
 
   return (
     <div className="space-y-8">
+      <img src={`${import.meta.env.BASE_URL}img/banner.svg`} alt="Every class counts" width={960} height={240} className="h-auto w-full" />
+
       {/* Student Profile & Overall Attendance Hero Band */}
       <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
