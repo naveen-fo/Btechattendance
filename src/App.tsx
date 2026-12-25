@@ -786,6 +786,19 @@ export default function App() {
               <ProfileCard profile={profile} avatarUrl={avatarUrl} onSignOut={handleSignOut} />
             )}
             {activeTab === 'settings' && (
+              <OnboardingView
+                key={profile.class_id ?? 'none'}
+                mode="settings"
+                profile={profile}
+                onComplete={(updated) => {
+                  setProfile(updated);
+                  selectTab('dashboard');
+                  notify('success', 'Branch and section saved.');
+                }}
+                onSignOut={handleSignOut}
+              />
+            )}
+            {activeTab === 'settings' && (
               <ClassSetup
                 profile={profile}
                 todayStr={todayStr}
@@ -805,19 +818,6 @@ export default function App() {
               />
             )}
             {activeTab === 'settings' && (
-              <OnboardingView
-                key={profile.class_id ?? 'none'}
-                mode="settings"
-                profile={profile}
-                onComplete={(updated) => {
-                  setProfile(updated);
-                  selectTab('dashboard');
-                  notify('success', 'Branch and section saved.');
-                }}
-                onSignOut={handleSignOut}
-              />
-            )}
-            {activeTab === 'settings' && (
               <div className="mx-auto mt-6 max-w-xl rounded-2xl border border-red-200 bg-white p-6 text-center">
                 <p className="text-sm text-slate-600">
                   Deleting removes your profile and attendance records. This cannot be undone.
@@ -832,7 +832,6 @@ export default function App() {
                 </button>
               </div>
             )}
-            {activeTab === 'dashboard' && <BunkCalculator summary={summary} />}
             {activeTab === 'dashboard' && (
               <StudentDashboard
                 profile={profile}
@@ -848,6 +847,7 @@ export default function App() {
                 onOpenReport={() => selectTab('report')}
               />
             )}
+            {activeTab === 'dashboard' && <BunkCalculator summary={summary} />}
             {activeTab === 'timetable' && (
               <StudentTimetable profile={profile} todayStr={todayStr} timetable={timetable} />
             )}

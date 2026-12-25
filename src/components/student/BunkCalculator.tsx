@@ -34,7 +34,7 @@ export function BunkCalculator({ summary }: { summary: OverallAttendanceSummary 
   ];
 
   return (
-    <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+    <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-base font-semibold">Bunk calculator</h3>
         <label className="text-sm text-slate-600">
@@ -63,7 +63,12 @@ export function BunkCalculator({ summary }: { summary: OverallAttendanceSummary 
           const m = message(r.present, r.total, target);
           return (
             <li key={r.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-              <span className="min-w-0 truncate">{r.name}</span>
+              <span className="min-w-0">
+                <span className="block truncate">{r.name}</span>
+                <span className="block text-xs text-slate-500 tabular-nums">
+                  Bunked {r.total - r.present} of {r.total}
+                </span>
+              </span>
               <span className={`shrink-0 font-semibold ${m.tone}`}>{m.text}</span>
             </li>
           );
