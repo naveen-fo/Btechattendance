@@ -14,12 +14,14 @@ import {
   Loader2,
   LogOut,
   RefreshCw,
+  School,
   Settings,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import fixPermissionsSql from '../supabase/fix_permissions.sql?raw';
 import { AdminDashboard } from './components/admin/AdminDashboard.tsx';
 import { BranchesManager } from './components/admin/BranchesManager.tsx';
+import { CollegesManager } from './components/admin/CollegesManager.tsx';
 import { ClassesManager } from './components/admin/ClassesManager.tsx';
 import { HolidaysManager } from './components/admin/HolidaysManager.tsx';
 import { SubjectsManager } from './components/admin/SubjectsManager.tsx';
@@ -32,7 +34,7 @@ import { Avatar } from './components/ui/Avatar.tsx';
 import { AppShell, type NavItem } from './components/layout/AppShell.tsx';
 import { SchemaSetupView } from './components/setup/SchemaSetupView.tsx';
 import { BunkCalculator } from './components/student/BunkCalculator.tsx';
-import { ClassSetup, JOIN_CODE_KEY } from './components/student/ClassSetup.tsx';
+import { TimetableEditor } from './components/student/TimetableEditor.tsx';
 import { MonthlyReport } from './components/student/MonthlyReport.tsx';
 import { StudentDashboard } from './components/student/StudentDashboard.tsx';
 import { StudentSubjects } from './components/student/StudentSubjects.tsx';
@@ -65,14 +67,6 @@ import type {
   TimetableSlot,
 } from './types/database.ts';
 
-// Keep an invite code across the sign-in redirect.
-try {
-  const invite = new URLSearchParams(window.location.search).get('join');
-  if (invite) localStorage.setItem(JOIN_CODE_KEY, invite.toUpperCase());
-} catch {
-  // storage unavailable
-}
-
 function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const timer = window.setTimeout(() => {
@@ -93,6 +87,7 @@ function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise
 
 const ADMIN_NAV: NavItem[] = [
   { id: 'overview', label: 'Overview', shortLabel: 'Home', icon: LayoutDashboard },
+  { id: 'colleges', label: 'Colleges', shortLabel: 'Colleges', icon: School },
   { id: 'branches', label: 'Branches', shortLabel: 'Branches', icon: Building2 },
   { id: 'classes', label: 'Classes & Years', shortLabel: 'Classes', icon: GraduationCap },
   { id: 'subjects', label: 'Subjects', shortLabel: 'Subjects', icon: BookOpen },
@@ -111,6 +106,7 @@ const STUDENT_NAV: NavItem[] = [
 
 const ADMIN_TITLES: Record<string, string> = {
   overview: 'Admin Overview',
+  colleges: 'Colleges',
   branches: 'Branches',
   classes: 'Academic Classes',
   subjects: 'Subjects',
@@ -397,25 +393,6 @@ export default function App() {
       loadStudentData(profile.id, profile.class_id);
     }
   }, [profile?.id, profile?.role, profile?.class_id, loadStudentData]);
-
-  // A new user who arrived through an invite link joins that class straight away.
-  useEffect(() => {
-    if (!profile || profile.role !== 'student' || profile.class_id) return;
-    let invite: string | null = null;
-    try {
-      invite = localStorage.getItem(JOIN_CODE_KEY);
-      localStorage.removeItem(JOIN_CODE_KEY);
-    } catch {
-      return;
-    }
-    if (!invite) return;
-    supabase.rpc('join_class', { p_code: invite }).then(async ({ error }) => {
-      if (error) return notify('error', error.message);
-      const updated = await getCurrentProfile(profile.id);
-      if (updated) setProfile(updated);
-      notify('success', 'Joined your class.');
-    });
-  }, [profile?.id, profile?.role, profile?.class_id, notify]);
 
   const timezone = profile?.academic_classes?.timezone || DEFAULT_COLLEGE_TIMEZONE;
   const todayStr = useMemo(() => getTodayInTimezone(timezone), [timezone]);
@@ -736,6 +713,7 @@ export default function App() {
           pageTitle={ADMIN_TITLES[activeTab] ?? 'Admin Panel'}
         >
           {activeTab === 'overview' && <AdminDashboard onNavigate={selectTab} />}
+          {activeTab === 'colleges' && <CollegesManager onNotify={notify} />}
           {activeTab === 'branches' && <BranchesManager onNotify={notify} />}
           {activeTab === 'classes' && <ClassesManager onNotify={notify} />}
           {activeTab === 'subjects' && <SubjectsManager onNotify={notify} />}
@@ -786,7 +764,7 @@ export default function App() {
         {!profile.class_id && activeTab !== 'settings' ? (
           <EmptyState
             title="Choose your class"
-            description="Join with a class code or create your own class."
+            description="Select your college and class to see your timetable."
             action={
               <button
                 type="button"
@@ -797,39 +775,36 @@ export default function App() {
               </button>
             }
           />
-        ) : studentLoading && timetable.length === 0 ? (
+        ) : studentLoading && timetable.length === 0 && activeTab !== 'settings' ? (
           <LoadingState rows={5} />
         ) : (
           <>
             {activeTab === 'settings' && (
               <ProfileCard profile={profile} avatarUrl={avatarUrl} onSignOut={handleSignOut} />
             )}
-            {activeTab === 'settings' && profile.academic_classes && !profile.academic_classes.is_private && (
+            {activeTab === 'settings' && (
               <OnboardingView
                 key={profile.class_id ?? 'none'}
-                mode="settings"
                 profile={profile}
-                onComplete={(updated) => {
+                todayStr={todayStr}
+                onComplete={async (saved) => {
+                  const updated = saved ?? (await getCurrentProfile(profile.id));
+                  if (!updated) return;
+                  if (updated.class_id !== profile.class_id) {
+                    setSubjects([]);
+                    setTimetable([]);
+                    setRecords([]);
+                  }
                   setProfile(updated);
-                  selectTab('dashboard');
-                  notify('success', 'Branch and section saved.');
+                  notify('success', 'Profile saved.');
                 }}
-                onSignOut={handleSignOut}
               />
             )}
             {activeTab === 'settings' && (
-              <ClassSetup
+              <TimetableEditor
                 profile={profile}
-                todayStr={todayStr}
                 subjects={subjects}
                 timetable={timetable}
-                onClassChanged={async () => {
-                  setSubjects([]);
-                  setTimetable([]);
-                  setRecords([]);
-                  const updated = await getCurrentProfile(profile.id);
-                  if (updated) setProfile(updated);
-                }}
                 onDataChanged={async () => {
                   if (profile.class_id) await loadStudentData(profile.id, profile.class_id);
                 }}

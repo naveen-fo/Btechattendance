@@ -3,6 +3,7 @@ import type {
   AdminOverviewStats,
   AttendanceRecord,
   Branch,
+  College,
   Holiday,
   Profile,
   Subject,
@@ -101,7 +102,7 @@ const PROFILE_WITH_RELATIONS_SELECT = `
   *,
   branches:branch_id (id, code, name),
   academic_classes:class_id (
-    *,
+    *, colleges:college_id (name, is_official),
     branches:branch_id (id, code, name)
   )
 `;
@@ -172,7 +173,7 @@ export async function updateStudentAcademicSetup(params: {
   userId: string;
   fullName: string;
   rollNumber: string;
-  branchId: string;
+  branchId: string | null;
   classId: string;
 }): Promise<Profile> {
   const { error } = await supabase
@@ -229,6 +230,16 @@ export async function deleteBranch(id: string): Promise<void> {
   if (error) handleError(error, 'Failed to delete branch.');
 }
 
+export async function listColleges(): Promise<College[]> {
+  const { data, error } = await supabase
+    .from('colleges')
+    .select('*')
+    .order('is_official', { ascending: false })
+    .order('name', { ascending: true });
+  if (error) handleError(error, 'Failed to load colleges.');
+  return (data ?? []) as College[];
+}
+
 // -----------------------------------------------------------------------------
 // Academic Classes (Branch + Academic Year + Semester + Section)
 // -----------------------------------------------------------------------------
@@ -236,7 +247,7 @@ export async function deleteBranch(id: string): Promise<void> {
 export async function listAcademicClasses(): Promise<AcademicClass[]> {
   const { data, error } = await supabase
     .from('academic_classes')
-    .select('*, branches:branch_id (id, code, name)')
+    .select('*, colleges:college_id (name, is_official), branches:branch_id (id, code, name)')
     .order('academic_year', { ascending: false })
     .order('year_of_study', { ascending: true })
     .order('semester', { ascending: true })
@@ -246,6 +257,7 @@ export async function listAcademicClasses(): Promise<AcademicClass[]> {
 }
 
 export async function createAcademicClass(input: {
+  college_id: string;
   branch_id: string;
   academic_year: string;
   year_of_study: number;
@@ -257,6 +269,7 @@ export async function createAcademicClass(input: {
   const { data, error } = await supabase
     .from('academic_classes')
     .insert({
+      college_id: input.college_id,
       branch_id: input.branch_id,
       academic_year: input.academic_year.trim(),
       year_of_study: input.year_of_study,
@@ -265,7 +278,7 @@ export async function createAcademicClass(input: {
       semester_start_date: input.semester_start_date,
       timezone: input.timezone.trim() || 'Asia/Kolkata',
     })
-    .select('*, branches:branch_id (id, code, name)')
+    .select('*, colleges:college_id (name, is_official), branches:branch_id (id, code, name)')
     .single();
   if (error) handleError(error, 'Failed to create academic class.');
   return data as unknown as AcademicClass;
@@ -274,6 +287,7 @@ export async function createAcademicClass(input: {
 export async function updateAcademicClass(
   id: string,
   input: {
+    college_id: string;
     branch_id: string;
     academic_year: string;
     year_of_study: number;
@@ -286,6 +300,7 @@ export async function updateAcademicClass(
   const { data, error } = await supabase
     .from('academic_classes')
     .update({
+      college_id: input.college_id,
       branch_id: input.branch_id,
       academic_year: input.academic_year.trim(),
       year_of_study: input.year_of_study,
@@ -295,7 +310,7 @@ export async function updateAcademicClass(
       timezone: input.timezone.trim() || 'Asia/Kolkata',
     })
     .eq('id', id)
-    .select('*, branches:branch_id (id, code, name)')
+    .select('*, colleges:college_id (name, is_official), branches:branch_id (id, code, name)')
     .single();
   if (error) handleError(error, 'Failed to update academic class.');
   return data as unknown as AcademicClass;
@@ -317,7 +332,7 @@ export async function listSubjects(classId?: string): Promise<Subject[]> {
       `
       *,
       academic_classes:class_id (
-        id, branch_id, academic_year, year_of_study, semester, section, semester_start_date, timezone, created_at,
+        *, colleges:college_id (name, is_official),
         branches:branch_id (id, code, name)
       )
     `,
@@ -353,7 +368,7 @@ export async function createSubject(input: {
       `
       *,
       academic_classes:class_id (
-        id, branch_id, academic_year, year_of_study, semester, section, semester_start_date, timezone, created_at,
+        *, colleges:college_id (name, is_official),
         branches:branch_id (id, code, name)
       )
     `,
@@ -387,7 +402,7 @@ export async function updateSubject(
       `
       *,
       academic_classes:class_id (
-        id, branch_id, academic_year, year_of_study, semester, section, semester_start_date, timezone, created_at,
+        *, colleges:college_id (name, is_official),
         branches:branch_id (id, code, name)
       )
     `,
@@ -592,7 +607,7 @@ export async function listStudentsForAdmin(): Promise<Profile[]> {
       *,
       branches:branch_id (id, code, name),
       academic_classes:class_id (
-        id, branch_id, academic_year, year_of_study, semester, section, semester_start_date, timezone, created_at,
+        *, colleges:college_id (name, is_official),
         branches:branch_id (id, code, name)
       )
     `,

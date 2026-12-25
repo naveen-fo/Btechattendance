@@ -414,8 +414,10 @@ export function formatClassLabel(cls: {
   section: string;
   branches?: { code: string; name: string } | null;
   title?: string | null;
+  colleges?: { name: string; is_official: boolean } | null;
 }): string {
-  if (cls.title) return cls.title;
+  const college = cls.colleges && !cls.colleges.is_official ? `${cls.colleges.name} · ` : '';
+  if (cls.title) return college + cls.title;
   const branchPrefix = cls.branches?.code ? `${cls.branches.code} · ` : '';
-  return `${branchPrefix}Year ${cls.year_of_study} · Sem ${cls.semester} · Sec ${cls.section}`;
+  return `${college}${branchPrefix}Year ${cls.year_of_study} · Sem ${cls.semester} · Sec ${cls.section}`;
 }

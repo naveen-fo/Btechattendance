@@ -1,56 +1,33 @@
-import { Copy, Share2, Trash2 } from 'lucide-react';
-import { useEffect, useState, type FormEvent } from 'react';
+import { Trash2 } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
 import {
   createSubject,
   deleteSubject,
   deleteTimetableSlot,
   upsertTimetableSlot,
 } from '../../lib/attendanceService.ts';
-import { supabase } from '../../lib/supabase.ts';
 import { WORKING_DAYS, formatShortTime } from '../../shared/attendanceMath.ts';
 import type { Profile, Subject, TimetableSlot } from '../../types/database.ts';
-
-export const JOIN_CODE_KEY = 'attendance.joinCode';
 
 const INPUT = 'block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm';
 const BUTTON = 'min-h-[44px] rounded-lg bg-[#1D4ED8] px-4 text-sm font-semibold text-white disabled:opacity-50';
 const CARD = 'mx-auto mb-6 max-w-xl space-y-3 rounded-2xl border border-slate-200 bg-white p-6';
 
-function storedCode() {
-  try {
-    return localStorage.getItem(JOIN_CODE_KEY) ?? '';
-  } catch {
-    return '';
-  }
-}
-
 interface Props {
   profile: Profile;
-  todayStr: string;
   subjects: Subject[];
   timetable: TimetableSlot[];
-  onClassChanged: () => Promise<void>;
   onDataChanged: () => Promise<void>;
   onNotify: (type: 'success' | 'error' | 'info', message: string) => void;
 }
 
-export function ClassSetup({ profile, todayStr, subjects, timetable, onClassChanged, onDataChanged, onNotify }: Props) {
+export function TimetableEditor({ profile, subjects, timetable, onDataChanged, onNotify }: Props) {
   const cls = profile.academic_classes;
   const isOwner = cls?.owner_id === profile.id;
 
   const [busy, setBusy] = useState(false);
-  const [code, setCode] = useState(storedCode);
-  const [title, setTitle] = useState('');
-  const [startDate, setStartDate] = useState(todayStr);
-  const [shareCode, setShareCode] = useState<string | null>(null);
   const [subjectName, setSubjectName] = useState('');
   const [slot, setSlot] = useState({ day: 1, subjectId: '', start: '09:00', end: '10:00' });
-
-  useEffect(() => {
-    setShareCode(null);
-    if (!cls) return;
-    supabase.rpc('get_class_code', { p_class: cls.id }).then(({ data }) => setShareCode(data ?? null));
-  }, [cls?.id]);
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
@@ -62,31 +39,6 @@ export function ClassSetup({ profile, todayStr, subjects, timetable, onClassChan
       setBusy(false);
     }
   };
-
-  const switchClass = (fn: 'create_class' | 'join_class', args: Record<string, string>) =>
-    run(async () => {
-      const { error } = await supabase.rpc(fn, args);
-      if (error) throw new Error(error.message);
-      try {
-        localStorage.removeItem(JOIN_CODE_KEY);
-      } catch {
-        // storage unavailable
-      }
-      await onClassChanged();
-      onNotify('success', fn === 'create_class' ? 'Class created.' : 'Joined the class.');
-    });
-
-  const share = () =>
-    run(async () => {
-      const link = `${window.location.origin}${import.meta.env.BASE_URL}?join=${shareCode}`;
-      const text = `Join my class on Attendance. Code: ${shareCode}\n${link}`;
-      if (navigator.share) {
-        await navigator.share({ text }).catch(() => undefined);
-      } else {
-        await navigator.clipboard.writeText(text);
-        onNotify('success', 'Invite copied.');
-      }
-    });
 
   const addSubject = (e: FormEvent) => {
     e.preventDefault();
@@ -132,27 +84,11 @@ export function ClassSetup({ profile, todayStr, subjects, timetable, onClassChan
     });
   };
 
+  if (!isOwner) return null;
+
   return (
     <>
-      {cls && shareCode && (
-        <div className={CARD}>
-          <h2 className="text-lg font-bold">{cls.title ?? 'Invite classmates'}</h2>
-          {shareCode && (
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-sm">
-                Class code: <span className="font-mono text-lg font-bold">{shareCode}</span>
-              </p>
-              <button type="button" onClick={share} disabled={busy} className={`${BUTTON} inline-flex items-center gap-2`}>
-                {'share' in navigator ? <Share2 className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                Invite
-              </button>
-            </div>
-          )}
-        </div>
-      )}
-
-      {isOwner && (
-        <div className={CARD}>
+      <div className={CARD}>
           <h2 className="text-lg font-bold">1. Subjects</h2>
           {subjects.map((s) => (
             <div key={s.id} className="flex items-center justify-between text-sm">
@@ -198,37 +134,6 @@ export function ClassSetup({ profile, todayStr, subjects, timetable, onClassChan
             </>
           )}
         </div>
-      )}
-
-      <div className={CARD}>
-        <h2 className="text-lg font-bold">Join with a class code</h2>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            switchClass('join_class', { p_code: code });
-          }}
-          className="flex gap-2"
-        >
-          <input aria-label="Class code" placeholder="Class code" required value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} className={`${INPUT} font-mono uppercase`} />
-          <button type="submit" disabled={busy} className={BUTTON}>Join</button>
-        </form>
-
-        <h2 className="pt-3 text-lg font-bold">Or create your own class</h2>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            switchClass('create_class', { p_title: title, p_start_date: startDate });
-          }}
-          className="space-y-2"
-        >
-          <input aria-label="Class name" placeholder="e.g. ABC College CSE 3rd year" required minLength={3} maxLength={60} value={title} onChange={(e) => setTitle(e.target.value)} className={INPUT} />
-          <label className="block text-sm text-slate-600">
-            Semester start date
-            <input type="date" required value={startDate} onChange={(e) => setStartDate(e.target.value)} className={INPUT} />
-          </label>
-          <button type="submit" disabled={busy} className={`${BUTTON} w-full`}>Create class</button>
-        </form>
-      </div>
     </>
   );
 }
