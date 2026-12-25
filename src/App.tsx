@@ -398,6 +398,25 @@ export default function App() {
     }
   }, [profile?.id, profile?.role, profile?.class_id, loadStudentData]);
 
+  // A new user who arrived through an invite link joins that class straight away.
+  useEffect(() => {
+    if (!profile || profile.role !== 'student' || profile.class_id) return;
+    let invite: string | null = null;
+    try {
+      invite = localStorage.getItem(JOIN_CODE_KEY);
+      localStorage.removeItem(JOIN_CODE_KEY);
+    } catch {
+      return;
+    }
+    if (!invite) return;
+    supabase.rpc('join_class', { p_code: invite }).then(async ({ error }) => {
+      if (error) return notify('error', error.message);
+      const updated = await getCurrentProfile(profile.id);
+      if (updated) setProfile(updated);
+      notify('success', 'Joined your class.');
+    });
+  }, [profile?.id, profile?.role, profile?.class_id, notify]);
+
   const timezone = profile?.academic_classes?.timezone || DEFAULT_COLLEGE_TIMEZONE;
   const todayStr = useMemo(() => getTodayInTimezone(timezone), [timezone]);
   const semesterStartDate = profile?.academic_classes?.semester_start_date || todayStr;

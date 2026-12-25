@@ -24,7 +24,28 @@ function ClassCode({ id }: { id: string }) {
   useEffect(() => {
     supabase.rpc('get_class_code', { p_class: id }).then(({ data }) => setCode(data ?? null));
   }, [id]);
-  return code ? <span className="block font-mono text-xs">Code: {code}</span> : null;
+  if (!code) return null;
+  const link = `${window.location.origin}${import.meta.env.BASE_URL}?join=${code}`;
+  const invite = async () => {
+    const text = `Open this link and sign in to see our class timetable:\n${link}`;
+    try {
+      if (navigator.share) await navigator.share({ text });
+      else {
+        await navigator.clipboard.writeText(text);
+        window.alert('Invite link copied.');
+      }
+    } catch {
+      // share sheet closed
+    }
+  };
+  return (
+    <span className="block text-xs">
+      <span className="font-mono">Code: {code}</span>{' '}
+      <button type="button" onClick={invite} className="min-h-[40px] px-2 font-semibold text-[#1D4ED8]">
+        Share link
+      </button>
+    </span>
+  );
 }
 
 export function ClassesManager({ onNotify }: ClassesManagerProps) {
