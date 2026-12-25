@@ -195,7 +195,7 @@ export function AppShell({
         </header>
 
         {/* Scrollable Workspace */}
-        <main id="main" key={activeTab} className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8">
+        <main id="main" key={activeTab} className="mx-auto max-w-6xl px-4 pb-32 pt-6 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8">
           {children}
         </main>
       </div>
@@ -203,10 +203,10 @@ export function AppShell({
       {/* Mobile Bottom Tab Bar (58px + safe area <= 8% of viewport; total sticky < 15%) */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed bottom-0 left-0 right-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur-sm pb-safe lg:hidden"
+        className="fixed bottom-0 left-0 right-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur-sm pb-safe lg:hidden tabbar"
       >
         <div
-          className="grid h-[58px] items-center"
+          className="grid h-[68px] items-center gap-1 px-1"
           style={{ gridTemplateColumns: `repeat(${navItems.length}, minmax(0, 1fr))` }}
         >
           {navItems.map((item) => {
@@ -218,8 +218,8 @@ export function AppShell({
                 type="button"
                 onClick={() => onSelectTab(item.id)}
                 aria-current={active ? 'page' : undefined}
-                className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 px-1 transition-colors ${
-                  active ? 'text-[#1D4ED8]' : 'text-slate-500 hover:text-slate-800'
+                className={`tab3d flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 ${
+                  active ? 'tab3d-active text-white' : 'text-slate-700'
                 }`}
               >
                 {item.id === 'settings' ? (

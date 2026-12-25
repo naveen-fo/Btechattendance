@@ -3,6 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content, viewport-fit=cover" />
+    <script>
+      // In the Android app, keep every screen between the status bar and the phone's buttons.
+      if (window.Capacitor && window.Capacitor.isNativePlatform()) {
+        var vp = document.querySelector('meta[name="viewport"]');
+        vp.setAttribute('content', vp.getAttribute('content').replace(', viewport-fit=cover', ''));
+      }
+    </script>
     <title>Attendance</title>
     <meta name="description" content="Track B.Tech attendance by subject, with semester timetables, holidays left out and separate views for students and admins." />
     <meta property="og:title" content="Attendance" />
