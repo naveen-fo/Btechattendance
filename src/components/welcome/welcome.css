@@ -71,7 +71,7 @@
 @media (prefers-reduced-motion: reduce){.wl *,.anim-flip,.btn-pop{animation:none!important}}
 
 /* Tablet */
-@media (min-width: 700px) {
+@media (min-width: 700px) and (display-mode: browser) {
   .wl .wl-in { max-width: 720px; padding-left: 24px; padding-right: 24px; }
   .wl .wl-actions { flex-direction: row; }
   .wl ul { grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -80,7 +80,7 @@
 }
 
 /* Laptop and desktop */
-@media (min-width: 1024px) {
+@media (min-width: 1024px) and (display-mode: browser) {
   .wl .wl-in { max-width: 1120px; }
   .wl .wl-cols { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 16px; }
   .wl .wl-cols .wl-in { width: 100%; }

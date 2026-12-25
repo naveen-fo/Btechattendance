@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Wide-screen layouts are for the website in a browser tab only.
+   The installed app always uses the phone layout. */
+@custom-variant sm { @media (min-width: 40rem) and (display-mode: browser) { @slot; } }
+@custom-variant md { @media (min-width: 48rem) and (display-mode: browser) { @slot; } }
+@custom-variant lg { @media (min-width: 64rem) and (display-mode: browser) { @slot; } }
+@custom-variant xl { @media (min-width: 80rem) and (display-mode: browser) { @slot; } }
+
 @theme {
   --font-display: "Geist", system-ui, -apple-system, sans-serif;
   --font-sans: "Geist", system-ui, -apple-system, sans-serif;
@@ -94,7 +101,7 @@ aside { background: linear-gradient(180deg, #fff, #eef2ff 60%, #fce7f3) !importa
   background: linear-gradient(90deg, #f59e0b, #ec4899, #8b5cf6);
   box-shadow: 0 3px 0 #6d28d9, 0 8px 14px -6px rgb(0 0 0 / 0.4);
 }
-@media (min-width: 1024px) { .made-by { bottom: 12px; } }
+@media (min-width: 1024px) and (display-mode: browser) { .made-by { bottom: 12px; } }
 
 /* Tapping or holding text should not select it (stops the phone's search popup). */
 body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -134,6 +141,14 @@ html.native main.min-h-screen:not(.wl) { padding-top: calc(32px + var(--top)); }
 .tabbar { transform: translateZ(0); will-change: transform; }
 
 /* Tablet: keep the bottom tabs together in the middle instead of stretching them. */
-@media (min-width: 700px) and (max-width: 1023px) {
+@media (min-width: 700px) and (max-width: 1023px) and (display-mode: browser) {
   .tabbar > div { max-width: 640px; margin: 0 auto; }
+}
+
+/* Installed app on a computer: keep a phone-sized column in the middle of the window. */
+@media (display-mode: standalone) and (min-width: 600px) and (pointer: fine) {
+  #root { max-width: 480px; margin: 0 auto; }
+  .tabbar { max-width: 480px; margin: 0 auto; }
+  nav[aria-label="Menu"] { margin-left: calc(50% - 240px); }
+  .made-by { right: calc(50% - 230px); }
 }
