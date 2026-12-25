@@ -203,7 +203,7 @@ export function AppShell({
       {/* Mobile Bottom Tab Bar (58px + safe area <= 8% of viewport; total sticky < 15%) */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed bottom-0 left-0 right-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur-sm pb-safe lg:hidden tabbar"
+        className="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white pb-safe lg:hidden tabbar"
       >
         <div
           className="grid h-[68px] items-center gap-1 px-1"

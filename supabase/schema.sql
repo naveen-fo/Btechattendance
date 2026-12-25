@@ -744,3 +744,19 @@ ON CONFLICT (code) DO NOTHING;
 UPDATE public.profiles
 SET role = 'admin'
 WHERE lower(email) = 'naveendondla4@gmail.com';
+
+-- Students can delete their own account; profile and attendance rows cascade.
+create or replace function public.delete_own_account() returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then
+    raise exception 'Not signed in';
+  end if;
+  if exists (select 1 from public.profiles where id = auth.uid() and role = 'admin') then
+    raise exception 'Admin accounts cannot be deleted from the app';
+  end if;
+  delete from auth.users where id = auth.uid();
+end;
+$$;
+revoke all on function public.delete_own_account() from public, anon;
+grant execute on function public.delete_own_account() to authenticated;

@@ -111,7 +111,7 @@ main:not(.wl) > *:nth-child(4), nav[aria-label="Menu"] > *:nth-child(4) { animat
 main:not(.wl) > *:nth-child(n + 5), nav[aria-label="Menu"] > *:nth-child(n + 5) { animation-delay: 0.48s; }
 main li, main tbody tr { animation: screen-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards; }
 @keyframes screen-in {
-  from { opacity: 0; transform: perspective(700px) rotateX(-18deg) translateY(32px); }
+  from { opacity: 0; transform: translateY(32px) scale(0.96); }
   to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -129,3 +129,6 @@ html.native main.min-h-screen:not(.wl) { padding-top: calc(32px + var(--top)); }
 .tab3d { background: linear-gradient(180deg, #fff, #e0e7ff); box-shadow: 0 4px 0 #a5b4fc, 0 8px 12px -6px rgb(30 27 75 / 0.45); margin-bottom: 4px; transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
 .tab3d-active { background: linear-gradient(135deg, #4f46e5, #a855f7 55%, #ec4899); box-shadow: 0 4px 0 #5b21b6, 0 8px 14px -6px rgb(91 33 182 / 0.7); }
 .tab3d:active { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
+
+/* Keep the bottom bar on its own layer so page animations never paint over it. */
+.tabbar { transform: translateZ(0); will-change: transform; }

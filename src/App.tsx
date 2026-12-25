@@ -470,6 +470,22 @@ export default function App() {
     window.scrollTo(0, 0);
   };
 
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDeleteAccount = async () => {
+    if (!window.confirm('Delete your account? Your profile and all attendance records will be removed for good.')) return;
+    setDeleting(true);
+    const { error } = await supabase.rpc('delete_own_account');
+    if (error) {
+      notify('error', `Could not delete the account. ${error.message}`);
+      setDeleting(false);
+      return;
+    }
+    await supabase.auth.signOut({ scope: 'local' });
+    await handleSignOut();
+    setDeleting(false);
+  };
+
   const handleCopyFixSql = async () => {
     try {
       await navigator.clipboard.writeText(fixPermissionsSql);
@@ -769,6 +785,21 @@ export default function App() {
                 }}
                 onSignOut={handleSignOut}
               />
+            )}
+            {activeTab === 'settings' && (
+              <div className="mx-auto mt-6 max-w-xl rounded-2xl border border-red-200 bg-white p-6 text-center">
+                <p className="text-sm text-slate-600">
+                  Deleting removes your profile and attendance records. This cannot be undone.
+                </p>
+                <button
+                  type="button"
+                  disabled={deleting}
+                  onClick={handleDeleteAccount}
+                  className="mt-4 min-h-[44px] rounded-lg border border-red-300 bg-red-50 px-6 text-sm font-semibold text-red-700 disabled:opacity-50"
+                >
+                  {deleting ? 'Deleting…' : 'Delete account'}
+                </button>
+              </div>
             )}
             {activeTab === 'dashboard' && (
               <StudentDashboard
