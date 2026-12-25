@@ -28,7 +28,7 @@ export function HomeWelcome({ profile, avatarUrl, percentage, onOpen }: HomeWelc
 
   return (
     <main className="min-h-screen px-4 pb-24 pt-8 text-slate-900">
-      <div className="mx-auto max-w-md">
+      <div className="mx-auto max-w-md md:max-w-3xl">
         <div className="anim-flip rounded-3xl bg-indigo-700 p-6 text-center text-white">
           <Avatar url={avatarUrl} name={profile.full_name} className="mx-auto h-24 w-24 text-4xl ring-4 ring-white" />
           <p className="mt-4 text-sm font-semibold text-amber-300">Welcome back</p>
@@ -40,7 +40,7 @@ export function HomeWelcome({ profile, avatarUrl, percentage, onOpen }: HomeWelc
             </p>
           )}
         </div>
-        <div className="mt-6 grid grid-cols-2 gap-3">
+        <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
           {cards.map(([tab, label, color]) => (
             <button
               key={tab}
