@@ -31,6 +31,8 @@ import { SignedOut } from './components/welcome/SignedOut.tsx';
 import { Avatar } from './components/ui/Avatar.tsx';
 import { AppShell, type NavItem } from './components/layout/AppShell.tsx';
 import { SchemaSetupView } from './components/setup/SchemaSetupView.tsx';
+import { BunkCalculator } from './components/student/BunkCalculator.tsx';
+import { ClassSetup, JOIN_CODE_KEY } from './components/student/ClassSetup.tsx';
 import { MonthlyReport } from './components/student/MonthlyReport.tsx';
 import { StudentDashboard } from './components/student/StudentDashboard.tsx';
 import { StudentSubjects } from './components/student/StudentSubjects.tsx';
@@ -43,6 +45,7 @@ import {
   SchemaNotReadyError,
   checkSchemaReady,
   ensureProfileForUser,
+  getCurrentProfile,
   listHolidays,
   listStudentAttendance,
   listSubjects,
@@ -61,6 +64,14 @@ import type {
   Subject,
   TimetableSlot,
 } from './types/database.ts';
+
+// Keep an invite code across the sign-in redirect.
+try {
+  const invite = new URLSearchParams(window.location.search).get('join');
+  if (invite) localStorage.setItem(JOIN_CODE_KEY, invite.toUpperCase());
+} catch {
+  // storage unavailable
+}
 
 function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
   return new Promise<T>((resolve, reject) => {
@@ -756,7 +767,7 @@ export default function App() {
         {!profile.class_id && activeTab !== 'settings' ? (
           <EmptyState
             title="Choose your class"
-            description="Pick your branch, semester and section to see your timetable and attendance."
+            description="Join with a class code, create your own class, or pick your branch and section."
             action={
               <button
                 type="button"
@@ -775,7 +786,27 @@ export default function App() {
               <ProfileCard profile={profile} avatarUrl={avatarUrl} onSignOut={handleSignOut} />
             )}
             {activeTab === 'settings' && (
+              <ClassSetup
+                profile={profile}
+                todayStr={todayStr}
+                subjects={subjects}
+                timetable={timetable}
+                onClassChanged={async () => {
+                  setSubjects([]);
+                  setTimetable([]);
+                  setRecords([]);
+                  const updated = await getCurrentProfile(profile.id);
+                  if (updated) setProfile(updated);
+                }}
+                onDataChanged={async () => {
+                  if (profile.class_id) await loadStudentData(profile.id, profile.class_id);
+                }}
+                onNotify={notify}
+              />
+            )}
+            {activeTab === 'settings' && (
               <OnboardingView
+                key={profile.class_id ?? 'none'}
                 mode="settings"
                 profile={profile}
                 onComplete={(updated) => {
@@ -801,6 +832,7 @@ export default function App() {
                 </button>
               </div>
             )}
+            {activeTab === 'dashboard' && <BunkCalculator summary={summary} />}
             {activeTab === 'dashboard' && (
               <StudentDashboard
                 profile={profile}

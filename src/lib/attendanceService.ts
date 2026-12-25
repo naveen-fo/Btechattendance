@@ -101,7 +101,7 @@ const PROFILE_WITH_RELATIONS_SELECT = `
   *,
   branches:branch_id (id, code, name),
   academic_classes:class_id (
-    id, branch_id, academic_year, year_of_study, semester, section, semester_start_date, timezone, created_at,
+    *,
     branches:branch_id (id, code, name)
   )
 `;

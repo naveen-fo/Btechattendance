@@ -19,6 +19,10 @@ export interface AcademicClass {
   timezone: string;
   created_at: string;
   branches?: Pick<Branch, 'id' | 'code' | 'name'> | null;
+  // Set for classes created by students (supabase/custom_classes.sql)
+  owner_id?: string | null;
+  is_private?: boolean;
+  title?: string | null;
 }
 
 export interface Profile {

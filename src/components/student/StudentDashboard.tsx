@@ -103,7 +103,7 @@ export function StudentDashboard({
             </h2>
             {cls && (
               <p className="mt-1 text-sm text-slate-600">
-                {formatClassLabel(cls)} · {cls.academic_year}
+                {formatClassLabel(cls)}{cls.academic_year ? ` · ${cls.academic_year}` : ''}
               </p>
             )}
             <p className="mt-2 text-xs text-slate-500 tabular-nums">

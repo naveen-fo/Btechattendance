@@ -38,7 +38,7 @@ export function OnboardingView({ profile, onComplete, onSignOut, mode = 'onboard
     try {
       const [b, c] = await Promise.all([listBranches(), listAcademicClasses()]);
       setBranches(b);
-      setClasses(c);
+      setClasses(c.filter((item) => !item.is_private));
       if (!branchId && b.length > 0) {
         setBranchId(b[0].id);
       }

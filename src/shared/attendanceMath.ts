@@ -176,6 +176,16 @@ export function getPercentageStatus(percentage: number | null): {
 }
 
 /**
+ * How many classes can be missed, or must be attended in a row, to hold `target` percent.
+ */
+export function bunkStatus(present: number, total: number, target: number) {
+  const surplus = 100 * present - target * total;
+  return surplus >= 0
+    ? { canMiss: Math.floor(surplus / target), mustAttend: 0 }
+    : { canMiss: 0, mustAttend: Math.ceil(-surplus / (100 - target)) };
+}
+
+/**
  * Computes subject-wise and overall attendance strictly up to `todayStr`.
  * Rules enforced:
  * - Excludes future classes (date > todayStr)
@@ -403,7 +413,9 @@ export function formatClassLabel(cls: {
   semester: number;
   section: string;
   branches?: { code: string; name: string } | null;
+  title?: string | null;
 }): string {
+  if (cls.title) return cls.title;
   const branchPrefix = cls.branches?.code ? `${cls.branches.code} · ` : '';
   return `${branchPrefix}Year ${cls.year_of_study} · Sem ${cls.semester} · Sec ${cls.section}`;
 }
