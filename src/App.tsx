@@ -767,7 +767,7 @@ export default function App() {
         {!profile.class_id && activeTab !== 'settings' ? (
           <EmptyState
             title="Choose your class"
-            description="Join with a class code, create your own class, or pick your branch and section."
+            description="Join with a class code or create your own class."
             action={
               <button
                 type="button"
@@ -785,7 +785,7 @@ export default function App() {
             {activeTab === 'settings' && (
               <ProfileCard profile={profile} avatarUrl={avatarUrl} onSignOut={handleSignOut} />
             )}
-            {activeTab === 'settings' && (
+            {activeTab === 'settings' && profile.academic_classes && !profile.academic_classes.is_private && (
               <OnboardingView
                 key={profile.class_id ?? 'none'}
                 mode="settings"

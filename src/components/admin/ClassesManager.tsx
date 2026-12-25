@@ -1,3 +1,4 @@
+import { supabase } from '../../lib/supabase.ts';
 import { GraduationCap, Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import {
@@ -16,6 +17,14 @@ import { Modal } from '../ui/Modal.tsx';
 
 interface ClassesManagerProps {
   onNotify: (type: 'success' | 'error' | 'info', message: string) => void;
+}
+
+function ClassCode({ id }: { id: string }) {
+  const [code, setCode] = useState<string | null>(null);
+  useEffect(() => {
+    supabase.rpc('get_class_code', { p_class: id }).then(({ data }) => setCode(data ?? null));
+  }, [id]);
+  return code ? <span className="block font-mono text-xs">Code: {code}</span> : null;
 }
 
 export function ClassesManager({ onNotify }: ClassesManagerProps) {
@@ -46,7 +55,7 @@ export function ClassesManager({ onNotify }: ClassesManagerProps) {
     try {
       const [b, c] = await Promise.all([listBranches(), listAcademicClasses()]);
       setBranches(b);
-      setClasses(c);
+      setClasses(c.filter((item) => !item.is_private));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load academic classes.');
     } finally {
@@ -224,6 +233,7 @@ export function ClassesManager({ onNotify }: ClassesManagerProps) {
                     </td>
                     <td className="px-4 py-3 font-medium text-slate-900">
                       Year {cls.year_of_study} · Sem {cls.semester} · Sec {cls.section}
+                        <ClassCode id={cls.id} />
                     </td>
                     <td className="px-4 py-3 font-mono text-xs text-slate-600 tabular-nums">
                       {cls.semester_start_date}

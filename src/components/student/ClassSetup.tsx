@@ -48,9 +48,9 @@ export function ClassSetup({ profile, todayStr, subjects, timetable, onClassChan
 
   useEffect(() => {
     setShareCode(null);
-    if (!cls?.is_private) return;
+    if (!cls) return;
     supabase.rpc('get_class_code', { p_class: cls.id }).then(({ data }) => setShareCode(data ?? null));
-  }, [cls?.id, cls?.is_private]);
+  }, [cls?.id]);
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
@@ -134,9 +134,9 @@ export function ClassSetup({ profile, todayStr, subjects, timetable, onClassChan
 
   return (
     <>
-      {cls?.is_private && (
+      {cls && shareCode && (
         <div className={CARD}>
-          <h2 className="text-lg font-bold">{cls.title}</h2>
+          <h2 className="text-lg font-bold">{cls.title ?? 'Invite classmates'}</h2>
           {shareCode && (
             <div className="flex items-center justify-between gap-3">
               <p className="text-sm">
