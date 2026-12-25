@@ -1,25 +1,24 @@
-import { Loader2, LogOut } from 'lucide-react';
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import {
-  listAcademicClasses,
-  listBranches,
-  updateStudentAcademicSetup,
-} from '../../lib/attendanceService.ts';
-import type { AcademicClass, Branch, Profile } from '../../types/database.ts';
+import { Loader2 } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { listAcademicClasses, listColleges, updateStudentAcademicSetup } from '../../lib/attendanceService.ts';
+import { supabase } from '../../lib/supabase.ts';
+import { formatClassLabel } from '../../shared/attendanceMath.ts';
+import type { AcademicClass, College, Profile } from '../../types/database.ts';
 import { ErrorBanner } from '../ui/EmptyState.tsx';
 
 interface OnboardingViewProps {
   profile: Profile;
-  onComplete: (updated: Profile) => void;
-  onSignOut: () => void;
-  /** 'settings' renders the same form inside the student app shell. */
-  mode?: 'onboarding' | 'settings';
+  todayStr: string;
+  onComplete: (updated: Profile | null) => void;
 }
 
-export function OnboardingView({ profile, onComplete, onSignOut, mode = 'onboarding' }: OnboardingViewProps) {
-  const isSettings = mode === 'settings';
-  const current = profile.academic_classes;
-  const [branches, setBranches] = useState<Branch[]>([]);
+const INPUT = 'mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm';
+const BUTTON = 'min-h-[44px] w-full rounded-lg bg-[#1D4ED8] px-4 text-sm font-semibold text-white disabled:opacity-50';
+const NEW = 'new';
+
+/** Profile setup: college first, then a class (timetable) of that college. */
+export function OnboardingView({ profile, todayStr, onComplete }: OnboardingViewProps) {
+  const [colleges, setColleges] = useState<College[]>([]);
   const [classes, setClasses] = useState<AcademicClass[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -27,314 +26,173 @@ export function OnboardingView({ profile, onComplete, onSignOut, mode = 'onboard
 
   const [fullName, setFullName] = useState(profile.full_name || '');
   const [rollNumber, setRollNumber] = useState(profile.roll_number || '');
-  const [branchId, setBranchId] = useState(profile.branch_id || '');
-  const [academicYear, setAcademicYear] = useState(current?.academic_year ?? '');
-  const [semester, setSemester] = useState(current ? String(current.semester) : '');
-  const [section, setSection] = useState(current?.section ?? '');
+  const [collegeId, setCollegeId] = useState(profile.academic_classes?.college_id ?? '');
+  const [classId, setClassId] = useState(profile.class_id ?? '');
+  const [collegeName, setCollegeName] = useState('');
+  const [title, setTitle] = useState('');
+  const [startDate, setStartDate] = useState(todayStr);
 
-  const loadOptions = async () => {
+  const load = async () => {
     setLoading(true);
     setError(null);
     try {
-      const [b, c] = await Promise.all([listBranches(), listAcademicClasses()]);
-      setBranches(b);
-      setClasses(c);
-      if (!branchId && b.length > 0) {
-        setBranchId(b[0].id);
-      }
+      const [cols, cls] = await Promise.all([listColleges(), listAcademicClasses()]);
+      setColleges(cols);
+      setClasses(cls);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not load academic options.');
+      setError(err instanceof Error ? err.message : 'Could not load colleges.');
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadOptions();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    load();
   }, []);
 
-  const classesForBranch = useMemo(
-    () => classes.filter((c) => c.branch_id === branchId),
-    [classes, branchId],
-  );
+  const college = colleges.find((c) => c.id === collegeId);
+  const collegeClasses = classes.filter((c) => c.college_id === collegeId);
+  const creating = classId === NEW;
 
-  const availableYears = useMemo(
-    () => Array.from(new Set(classesForBranch.map((c) => c.academic_year))),
-    [classesForBranch],
-  );
-
-  const availableSemesters = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          classesForBranch
-            .filter((c) => !academicYear || c.academic_year === academicYear)
-            .map((c) => c.semester),
-        ),
-      ).sort((a, b) => a - b),
-    [classesForBranch, academicYear],
-  );
-
-  const availableSections = useMemo(
-    () =>
-      classesForBranch
-        .filter(
-          (c) =>
-            (!academicYear || c.academic_year === academicYear) &&
-            (!semester || c.semester === Number(semester)),
-        )
-        .map((c) => c.section)
-        .sort(),
-    [classesForBranch, academicYear, semester],
-  );
-
-  // Auto-cascade selections cleanly when parent dropdown changes
-  useEffect(() => {
-    if (loading) return;
-    if (!availableYears.includes(academicYear)) {
-      setAcademicYear(availableYears[0] ?? '');
-    }
-  }, [loading, availableYears, academicYear]);
-
-  useEffect(() => {
-    if (loading) return;
-    if (!availableSemesters.map(String).includes(semester)) {
-      setSemester(availableSemesters[0] ? String(availableSemesters[0]) : '');
-    }
-  }, [loading, availableSemesters, semester]);
-
-  useEffect(() => {
-    if (loading) return;
-    if (!availableSections.includes(section)) {
-      setSection(availableSections[0] ?? '');
-    }
-  }, [loading, availableSections, section]);
-
-  const matchedClass = useMemo(
-    () =>
-      classesForBranch.find(
-        (c) =>
-          c.academic_year === academicYear &&
-          c.semester === Number(semester) &&
-          c.section === section,
-      ) ?? null,
-    [classesForBranch, academicYear, semester, section],
-  );
-
-  const handleSubmit = async (e: FormEvent) => {
+  const save = async (e: FormEvent) => {
     e.preventDefault();
-    if (!matchedClass) {
-      setError('Please select a valid branch, academic year, semester, and section.');
-      return;
-    }
-    if (!fullName.trim()) {
-      setError('Please enter your full name.');
-      return;
-    }
     setSaving(true);
     setError(null);
     try {
-      const updated = await updateStudentAcademicSetup({
-        userId: profile.id,
-        fullName,
-        rollNumber,
-        branchId,
-        classId: matchedClass.id,
-      });
-      onComplete(updated);
+      if (creating) {
+        const { error: rpcError } = await supabase.rpc('create_class', {
+          p_college: collegeId,
+          p_title: title,
+          p_start_date: startDate,
+        });
+        if (rpcError) throw new Error(rpcError.message);
+        const { error: nameError } = await supabase
+          .from('profiles')
+          .update({ full_name: fullName.trim(), roll_number: rollNumber.trim().toUpperCase() || null })
+          .eq('id', profile.id);
+        onComplete(null);
+        if (nameError) throw new Error(nameError.message);
+      } else {
+        const selected = collegeClasses.find((c) => c.id === classId);
+        if (!selected) throw new Error('Select your class.');
+        onComplete(
+          await updateStudentAcademicSetup({
+            userId: profile.id,
+            fullName,
+            rollNumber,
+            branchId: selected.branch_id,
+            classId,
+          }),
+        );
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save academic setup.');
+      setError(err instanceof Error ? err.message : 'Could not save.');
     } finally {
       setSaving(false);
     }
   };
 
+  const addCollege = async () => {
+    setSaving(true);
+    setError(null);
+    const { data, error: rpcError } = await supabase.rpc('add_college', { p_name: collegeName });
+    if (rpcError) setError(rpcError.message);
+    else {
+      await load();
+      setCollegeId(data as string);
+      setClassId('');
+      setCollegeName('');
+    }
+    setSaving(false);
+  };
+
   return (
-    <div className={isSettings ? '' : 'min-h-screen bg-[#F7F8FA] px-4 py-10 sm:px-6'}>
-      <div className="mx-auto max-w-xl">
-        {!isSettings && (
-          <div className="mb-8 flex items-center justify-between">
-            <span className="font-display text-lg font-bold tracking-tight text-slate-900">
-              Attendance
-            </span>
-            <button
-              type="button"
-              onClick={onSignOut}
-              className="inline-flex min-h-[40px] items-center gap-1 rounded-lg px-3 text-sm font-medium text-slate-600 hover:bg-slate-200/60 hover:text-slate-900 whitespace-nowrap"
+    <div className="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-6">
+      <h1 className="text-2xl font-bold tracking-tight">Profile setup</h1>
+      {error && (
+        <div className="mt-4">
+          <ErrorBanner message={error} onRetry={colleges.length === 0 ? load : undefined} />
+        </div>
+      )}
+      {loading ? (
+        <div className="flex justify-center py-10">
+          <Loader2 className="h-5 w-5 animate-spin text-[#1D4ED8]" />
+        </div>
+      ) : (
+        <form onSubmit={save} className="mt-4 space-y-4 text-sm font-medium text-slate-700">
+          <label className="block">
+            Full name
+            <input required value={fullName} onChange={(e) => setFullName(e.target.value)} className={INPUT} />
+          </label>
+          <label className="block">
+            Roll number
+            <input value={rollNumber} onChange={(e) => setRollNumber(e.target.value)} className={`${INPUT} uppercase`} />
+          </label>
+          <label className="block">
+            College
+            <select
+              required
+              value={collegeId}
+              onChange={(e) => {
+                setCollegeId(e.target.value);
+                setClassId('');
+              }}
+              className={INPUT}
             >
-              <LogOut className="h-4 w-4" />
-              Sign out
-            </button>
-          </div>
-        )}
+              <option value="" disabled>Select college</option>
+              {colleges.map((c) => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+              <option value={NEW}>My college is not listed</option>
+            </select>
+          </label>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            {isSettings ? 'Branch & section' : 'Set up your academic profile'}
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Choose your branch, academic year, semester, and section so your dashboard loads the
-            matching timetable and subjects.
-            {isSettings && ' Your dashboard and percentages will show the class you select here.'}
-          </p>
-
-          {error && (
-            <div className="mt-4">
-              <ErrorBanner message={error} onRetry={classes.length === 0 ? loadOptions : undefined} />
-            </div>
-          )}
-
-          {loading ? (
-            <div className="flex items-center justify-center py-12 text-sm text-slate-500">
-              <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#1D4ED8]" />
-              Loading academic classes...
-            </div>
-          ) : classes.length === 0 ? (
-            <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
-              <p className="font-semibold text-slate-900">No academic classes configured yet</p>
-              <p className="mt-1">
-                Ask your college administrator to add your branch, academic year, semester, and
-                section in the Admin Panel, then click Refresh.
-              </p>
-              <button
-                type="button"
-                onClick={loadOptions}
-                className="mt-4 min-h-[44px] rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100"
-              >
-                Refresh list
+          {collegeId === NEW ? (
+            <div className="space-y-2">
+              <label className="block">
+                College name
+                <input maxLength={100} value={collegeName} onChange={(e) => setCollegeName(e.target.value)} className={INPUT} />
+              </label>
+              <button type="button" disabled={saving || collegeName.trim().length < 3} onClick={addCollege} className={BUTTON}>
+                Add college
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="onb-name" className="block text-sm font-medium text-slate-700">
-                    Full name
-                  </label>
-                  <input
-                    id="onb-name"
-                    type="text"
-                    required
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="onb-roll" className="block text-sm font-medium text-slate-700">
-                    Roll number
-                  </label>
-                  <input
-                    id="onb-roll"
-                    type="text"
-                    value={rollNumber}
-                    onChange={(e) => setRollNumber(e.target.value)}
-                    placeholder="e.g. 23CSE104"
-                    className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-sm uppercase text-slate-900 placeholder:font-sans placeholder:normal-case focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="onb-branch" className="block text-sm font-medium text-slate-700">
-                  Branch
+            college && (
+              <>
+                <label className="block">
+                  Class timetable
+                  <select required value={classId} onChange={(e) => setClassId(e.target.value)} className={INPUT}>
+                    <option value="" disabled>Select class</option>
+                    {collegeClasses.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {formatClassLabel({ ...c, colleges: null })}
+                        {c.academic_year ? ` (${c.academic_year})` : ''}
+                      </option>
+                    ))}
+                    {!college.is_official && <option value={NEW}>Create my class timetable</option>}
+                  </select>
                 </label>
-                <select
-                  id="onb-branch"
-                  value={branchId}
-                  onChange={(e) => setBranchId(e.target.value)}
-                  className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
-                >
-                  {branches.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.code} — {b.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {classesForBranch.length === 0 ? (
-                <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-                  No semesters or sections have been added for this branch yet.
-                </p>
-              ) : (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                  <div>
-                    <label htmlFor="onb-year" className="block text-sm font-medium text-slate-700">
-                      Academic year
+                {creating && (
+                  <>
+                    <label className="block">
+                      Class name
+                      <input required minLength={3} maxLength={60} placeholder="e.g. CSE 3rd year A" value={title} onChange={(e) => setTitle(e.target.value)} className={INPUT} />
                     </label>
-                    <select
-                      id="onb-year"
-                      value={academicYear}
-                      onChange={(e) => setAcademicYear(e.target.value)}
-                      className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
-                    >
-                      {availableYears.map((y) => (
-                        <option key={y} value={y}>
-                          {y}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label htmlFor="onb-sem" className="block text-sm font-medium text-slate-700">
-                      Semester
+                    <label className="block">
+                      Semester start date
+                      <input type="date" required value={startDate} onChange={(e) => setStartDate(e.target.value)} className={INPUT} />
                     </label>
-                    <select
-                      id="onb-sem"
-                      value={semester}
-                      onChange={(e) => setSemester(e.target.value)}
-                      className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
-                    >
-                      {availableSemesters.map((s) => (
-                        <option key={s} value={s}>
-                          Semester {s}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label htmlFor="onb-sec" className="block text-sm font-medium text-slate-700">
-                      Section
-                    </label>
-                    <select
-                      id="onb-sec"
-                      value={section}
-                      onChange={(e) => setSection(e.target.value)}
-                      className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
-                    >
-                      {availableSections.map((s) => (
-                        <option key={s} value={s}>
-                          Section {s}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-              )}
-
-              {matchedClass && (
-                <div className="rounded-lg bg-slate-50 px-4 py-3 text-xs text-slate-600">
-                  Selected class: Year {matchedClass.year_of_study} · Semester{' '}
-                  {matchedClass.semester} · Section {matchedClass.section} · Semester starts{' '}
-                  <span className="font-mono tabular-nums">{matchedClass.semester_start_date}</span>{' '}
-                  · Timezone <span className="font-mono">{matchedClass.timezone}</span>
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={saving || !matchedClass}
-                className="mt-2 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1E40AF] disabled:opacity-50"
-              >
-                {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-                {isSettings ? 'Save changes' : 'Save & open dashboard'}
-              </button>
-            </form>
+                  </>
+                )}
+                <button type="submit" disabled={saving} className={BUTTON}>
+                  {creating ? 'Create class' : 'Save'}
+                </button>
+              </>
+            )
           )}
-        </div>
-      </div>
+        </form>
+      )}
     </div>
   );
 }

@@ -5,11 +5,12 @@ import {
   deleteAcademicClass,
   listAcademicClasses,
   listBranches,
+  listColleges,
   updateAcademicClass,
 } from '../../lib/attendanceService.ts';
 import { DEFAULT_COLLEGE_TIMEZONE } from '../../lib/supabase.ts';
 import { COMMON_TIMEZONES, getTodayInTimezone } from '../../shared/attendanceMath.ts';
-import type { AcademicClass, Branch } from '../../types/database.ts';
+import type { AcademicClass, Branch, College } from '../../types/database.ts';
 import { EmptyState, ErrorBanner } from '../ui/EmptyState.tsx';
 import { LoadingState } from '../ui/LoadingState.tsx';
 import { Modal } from '../ui/Modal.tsx';
@@ -19,6 +20,8 @@ interface ClassesManagerProps {
 }
 
 export function ClassesManager({ onNotify }: ClassesManagerProps) {
+  const [colleges, setColleges] = useState<College[]>([]);
+  const [collegeId, setCollegeId] = useState('');
   const [branches, setBranches] = useState<Branch[]>([]);
   const [classes, setClasses] = useState<AcademicClass[]>([]);
   const [loading, setLoading] = useState(true);
@@ -44,7 +47,8 @@ export function ClassesManager({ onNotify }: ClassesManagerProps) {
     setLoading(true);
     setError(null);
     try {
-      const [b, c] = await Promise.all([listBranches(), listAcademicClasses()]);
+      const [b, c, cols] = await Promise.all([listBranches(), listAcademicClasses(), listColleges()]);
+      setColleges(cols);
       setBranches(b);
       setClasses(c);
     } catch (err) {
@@ -63,6 +67,7 @@ export function ClassesManager({ onNotify }: ClassesManagerProps) {
 
   const openCreate = () => {
     setEditing(null);
+    setCollegeId(colleges[0]?.id ?? '');
     setBranchId(branches[0]?.id ?? '');
     setAcademicYear('2026-27');
     setYearOfStudy(2);
@@ -75,7 +80,8 @@ export function ClassesManager({ onNotify }: ClassesManagerProps) {
 
   const openEdit = (cls: AcademicClass) => {
     setEditing(cls);
-    setBranchId(cls.branch_id);
+    setCollegeId(cls.college_id);
+    setBranchId(cls.branch_id ?? '');
     setAcademicYear(cls.academic_year);
     setYearOfStudy(cls.year_of_study);
     setSemester(cls.semester);
@@ -94,6 +100,7 @@ export function ClassesManager({ onNotify }: ClassesManagerProps) {
     setSaving(true);
     try {
       const payload = {
+        college_id: collegeId,
         branch_id: branchId,
         academic_year: academicYear,
         year_of_study: yearOfStudy,
@@ -223,7 +230,8 @@ export function ClassesManager({ onNotify }: ClassesManagerProps) {
                       {cls.academic_year}
                     </td>
                     <td className="px-4 py-3 font-medium text-slate-900">
-                      Year {cls.year_of_study} · Sem {cls.semester} · Sec {cls.section}
+                      {cls.title ?? `Year ${cls.year_of_study} · Sem ${cls.semester} · Sec ${cls.section}`}
+                      <span className="block text-xs text-slate-500">{cls.colleges?.name}</span>
                     </td>
                     <td className="px-4 py-3 font-mono text-xs text-slate-600 tabular-nums">
                       {cls.semester_start_date}
@@ -231,6 +239,7 @@ export function ClassesManager({ onNotify }: ClassesManagerProps) {
                     <td className="px-4 py-3 font-mono text-xs text-slate-600">{cls.timezone}</td>
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-1">
+                        {!cls.title && (
                         <button
                           type="button"
                           onClick={() => openEdit(cls)}
@@ -239,6 +248,7 @@ export function ClassesManager({ onNotify }: ClassesManagerProps) {
                         >
                           <Pencil className="h-4 w-4" />
                         </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(cls)}
@@ -264,6 +274,22 @@ export function ClassesManager({ onNotify }: ClassesManagerProps) {
         onClose={() => setModalOpen(false)}
       >
         <form onSubmit={handleSave} className="space-y-4">
+          <label className="block text-sm font-medium text-slate-700">
+            College
+            <select
+              required
+              value={collegeId}
+              onChange={(e) => setCollegeId(e.target.value)}
+              className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900"
+            >
+              {colleges.map((col) => (
+                <option key={col.id} value={col.id}>
+                  {col.name}
+                </option>
+              ))}
+            </select>
+          </label>
+
           <div>
             <label htmlFor="cls-branch" className="block text-sm font-medium text-slate-700">
               Branch

@@ -10,7 +10,7 @@ export interface Branch {
 
 export interface AcademicClass {
   id: string;
-  branch_id: string;
+  branch_id: string | null;
   academic_year: string;
   year_of_study: number;
   semester: number;
@@ -19,6 +19,18 @@ export interface AcademicClass {
   timezone: string;
   created_at: string;
   branches?: Pick<Branch, 'id' | 'code' | 'name'> | null;
+  // owner_id and title are set for classes created by students (supabase/colleges.sql)
+  owner_id?: string | null;
+  college_id: string;
+  title?: string | null;
+  colleges?: Pick<College, 'name' | 'is_official'> | null;
+}
+
+export interface College {
+  id: string;
+  name: string;
+  is_official: boolean;
+  created_at: string;
 }
 
 export interface Profile {

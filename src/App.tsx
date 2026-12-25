@@ -14,12 +14,14 @@ import {
   Loader2,
   LogOut,
   RefreshCw,
+  School,
   Settings,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import fixPermissionsSql from '../supabase/fix_permissions.sql?raw';
 import { AdminDashboard } from './components/admin/AdminDashboard.tsx';
 import { BranchesManager } from './components/admin/BranchesManager.tsx';
+import { CollegesManager } from './components/admin/CollegesManager.tsx';
 import { ClassesManager } from './components/admin/ClassesManager.tsx';
 import { HolidaysManager } from './components/admin/HolidaysManager.tsx';
 import { SubjectsManager } from './components/admin/SubjectsManager.tsx';
@@ -31,6 +33,8 @@ import { SignedOut } from './components/welcome/SignedOut.tsx';
 import { Avatar } from './components/ui/Avatar.tsx';
 import { AppShell, type NavItem } from './components/layout/AppShell.tsx';
 import { SchemaSetupView } from './components/setup/SchemaSetupView.tsx';
+import { BunkCalculator } from './components/student/BunkCalculator.tsx';
+import { TimetableEditor } from './components/student/TimetableEditor.tsx';
 import { MonthlyReport } from './components/student/MonthlyReport.tsx';
 import { StudentDashboard } from './components/student/StudentDashboard.tsx';
 import { StudentSubjects } from './components/student/StudentSubjects.tsx';
@@ -43,6 +47,7 @@ import {
   SchemaNotReadyError,
   checkSchemaReady,
   ensureProfileForUser,
+  getCurrentProfile,
   listHolidays,
   listStudentAttendance,
   listSubjects,
@@ -82,6 +87,7 @@ function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise
 
 const ADMIN_NAV: NavItem[] = [
   { id: 'overview', label: 'Overview', shortLabel: 'Home', icon: LayoutDashboard },
+  { id: 'colleges', label: 'Colleges', shortLabel: 'Colleges', icon: School },
   { id: 'branches', label: 'Branches', shortLabel: 'Branches', icon: Building2 },
   { id: 'classes', label: 'Classes & Years', shortLabel: 'Classes', icon: GraduationCap },
   { id: 'subjects', label: 'Subjects', shortLabel: 'Subjects', icon: BookOpen },
@@ -100,6 +106,7 @@ const STUDENT_NAV: NavItem[] = [
 
 const ADMIN_TITLES: Record<string, string> = {
   overview: 'Admin Overview',
+  colleges: 'Colleges',
   branches: 'Branches',
   classes: 'Academic Classes',
   subjects: 'Subjects',
@@ -706,6 +713,7 @@ export default function App() {
           pageTitle={ADMIN_TITLES[activeTab] ?? 'Admin Panel'}
         >
           {activeTab === 'overview' && <AdminDashboard onNavigate={selectTab} />}
+          {activeTab === 'colleges' && <CollegesManager onNotify={notify} />}
           {activeTab === 'branches' && <BranchesManager onNotify={notify} />}
           {activeTab === 'classes' && <ClassesManager onNotify={notify} />}
           {activeTab === 'subjects' && <SubjectsManager onNotify={notify} />}
@@ -756,7 +764,7 @@ export default function App() {
         {!profile.class_id && activeTab !== 'settings' ? (
           <EmptyState
             title="Choose your class"
-            description="Pick your branch, semester and section to see your timetable and attendance."
+            description="Select your college and class to see your timetable."
             action={
               <button
                 type="button"
@@ -767,7 +775,7 @@ export default function App() {
               </button>
             }
           />
-        ) : studentLoading && timetable.length === 0 ? (
+        ) : studentLoading && timetable.length === 0 && activeTab !== 'settings' ? (
           <LoadingState rows={5} />
         ) : (
           <>
@@ -776,14 +784,31 @@ export default function App() {
             )}
             {activeTab === 'settings' && (
               <OnboardingView
-                mode="settings"
+                key={profile.class_id ?? 'none'}
                 profile={profile}
-                onComplete={(updated) => {
+                todayStr={todayStr}
+                onComplete={async (saved) => {
+                  const updated = saved ?? (await getCurrentProfile(profile.id));
+                  if (!updated) return;
+                  if (updated.class_id !== profile.class_id) {
+                    setSubjects([]);
+                    setTimetable([]);
+                    setRecords([]);
+                  }
                   setProfile(updated);
-                  selectTab('dashboard');
-                  notify('success', 'Branch and section saved.');
+                  notify('success', 'Profile saved.');
                 }}
-                onSignOut={handleSignOut}
+              />
+            )}
+            {activeTab === 'settings' && (
+              <TimetableEditor
+                profile={profile}
+                subjects={subjects}
+                timetable={timetable}
+                onDataChanged={async () => {
+                  if (profile.class_id) await loadStudentData(profile.id, profile.class_id);
+                }}
+                onNotify={notify}
               />
             )}
             {activeTab === 'settings' && (
@@ -816,6 +841,7 @@ export default function App() {
                 onOpenReport={() => selectTab('report')}
               />
             )}
+            {activeTab === 'dashboard' && <BunkCalculator summary={summary} />}
             {activeTab === 'timetable' && (
               <StudentTimetable profile={profile} todayStr={todayStr} timetable={timetable} />
             )}

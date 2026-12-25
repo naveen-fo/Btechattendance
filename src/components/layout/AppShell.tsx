@@ -37,7 +37,9 @@ export function AppShell({
   const contextLine =
     profile.role === 'admin'
       ? profile.email
-      : profile.academic_classes
+      : profile.academic_classes?.title
+        ? profile.academic_classes.title
+        : profile.academic_classes
         ? `${profile.branches?.code ?? profile.academic_classes.branches?.code ?? ''} · Sem ${profile.academic_classes.semester} · Sec ${profile.academic_classes.section}`
         : profile.email;
 
