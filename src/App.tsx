@@ -67,6 +67,19 @@ import type {
   TimetableSlot,
 } from './types/database.ts';
 
+// Set when Google sends the browser back here (read before Supabase cleans the URL).
+const returnedFromOAuth = /access_token=|[?&]code=/.test(window.location.href);
+const OAUTH_KEY = 'attendance.oauthFrom';
+
+/** Drops the sign-in pages from the history, so back does not walk through them. */
+function leaveSignInHistory() {
+  if (!returnedFromOAuth) return;
+  const from = Number(sessionStorage.getItem(OAUTH_KEY));
+  sessionStorage.removeItem(OAUTH_KEY);
+  const steps = window.history.length - from + 1;
+  if (from > 1 && steps > 0 && steps < 20) window.history.go(-steps);
+}
+
 function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const timer = window.setTimeout(() => {
@@ -165,13 +178,17 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<string>('dashboard');
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
-  const [entered, setEntered] = useState(false);
+  const [entered, setEntered] = useState(() => Boolean(window.history.state?.app));
+  const pendingTabRef = useRef<string | null>(null);
 
-  // Each tab change is a history entry, so the back button steps through tabs.
+  // History is only ever welcome page -> app, so back goes: tab, welcome page, close.
   const selectTab = useCallback((id: string) => {
     const state = window.history.state;
-    if (state?.menu) window.history.replaceState({ app: true, tab: id }, '');
-    else if (state?.tab !== id) window.history.pushState({ app: true, tab: id }, '');
+    if (state?.menu) {
+      pendingTabRef.current = id; // applied once the menu entry has been popped
+      window.history.back();
+    } else if (state?.app) window.history.replaceState({ app: true, tab: id }, '');
+    else window.history.pushState({ app: true, tab: id }, '');
     setActiveTab(id);
     window.scrollTo(0, 0);
   }, []);
@@ -179,7 +196,13 @@ export default function App() {
   const homeTab = profile?.role === 'admin' ? 'overview' : 'dashboard';
   useEffect(() => {
     const onPop = (e: PopStateEvent) => {
-      // Going back past the first tab returns to the inside welcome page.
+      const pending = pendingTabRef.current;
+      pendingTabRef.current = null;
+      if (pending && e.state?.app) {
+        window.history.replaceState({ app: true, tab: pending }, '');
+        setActiveTab(pending);
+        return;
+      }
       setEntered(Boolean(e.state?.app));
       if (e.state?.app) setActiveTab(e.state.tab ?? homeTab);
     };
@@ -253,7 +276,7 @@ export default function App() {
       if (currentSessionUidRef.current !== user.id) return;
 
       setProfile(prof);
-      setActiveTab(prof.role === 'admin' ? 'overview' : 'dashboard');
+      setActiveTab(window.history.state?.tab ?? (prof.role === 'admin' ? 'overview' : 'dashboard'));
     } catch (err) {
       if (currentSessionUidRef.current !== user.id) return;
       console.error('[CampusLedger] Failed to load authenticated profile:', err);
@@ -303,6 +326,7 @@ export default function App() {
           setSessionUser(user);
           currentSessionUidRef.current = user?.id ?? null;
           if (user) {
+            leaveSignInHistory();
             await loadAuthenticatedProfile(user);
           }
         }
@@ -459,6 +483,8 @@ export default function App() {
   };
 
   const handleSignOut = async () => {
+    const state = window.history.state;
+    if (state?.app) window.history.go(state.menu ? -2 : -1);
     await supabase.auth.signOut();
     setEntered(false);
     inFlightProfileUidRef.current = null;
@@ -569,6 +595,7 @@ export default function App() {
         <SignedOut>
           <AuthView
             onSuccess={async (user) => {
+              if (window.history.state?.login) window.history.back();
               setSessionUser(user);
               await loadAuthenticatedProfile(user, true);
             }}

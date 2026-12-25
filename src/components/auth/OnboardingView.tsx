@@ -38,6 +38,7 @@ export function OnboardingView({ profile, todayStr, onComplete }: OnboardingView
   const [section, setSection] = useState(profile.academic_classes?.section ?? 'A');
   const [classId, setClassId] = useState(profile.class_id ?? '');
   const [collegeName, setCollegeName] = useState('');
+  const [branchName, setBranchName] = useState('');
   const [startDate, setStartDate] = useState(todayStr);
 
   const load = async () => {
@@ -77,7 +78,7 @@ export function OnboardingView({ profile, todayStr, onComplete }: OnboardingView
   const selected = isOfficial
     ? (matches.find((c) => c.id === classId) ?? matches[0])
     : matches.find((c) => c.section === section);
-  const ready = Boolean(college && branchId && semester);
+  const ready = Boolean(college && branchId && branchId !== NEW && semester);
   const creating = ready && !isOfficial && !selected;
 
   const save = async (e: FormEvent) => {
@@ -130,6 +131,20 @@ export function OnboardingView({ profile, todayStr, onComplete }: OnboardingView
       setBranchId('');
       setSemester('');
       setCollegeName('');
+    }
+    setSaving(false);
+  };
+
+  const addBranch = async () => {
+    setSaving(true);
+    setError(null);
+    const { data, error: rpcError } = await supabase.rpc('add_branch', { p_name: branchName });
+    if (rpcError) setError(rpcError.message);
+    else {
+      await load();
+      setBranchId(data as string);
+      setSemester('');
+      setBranchName('');
     }
     setSaving(false);
   };
@@ -204,11 +219,23 @@ export function OnboardingView({ profile, todayStr, onComplete }: OnboardingView
                     {branchOptions.map((b) => (
                       <option key={b.id} value={b.id}>{b.code} — {b.name}</option>
                     ))}
+                    {!isOfficial && <option value={NEW}>+ Add your branch</option>}
                   </select>
                 </label>
+                {branchId === NEW && (
+                  <div className="space-y-2">
+                    <label className="block">
+                      Branch name
+                      <input maxLength={60} placeholder="e.g. Information Technology" value={branchName} onChange={(e) => setBranchName(e.target.value)} className={INPUT} />
+                    </label>
+                    <button type="button" disabled={saving || branchName.trim().length < 2} onClick={addBranch} className={BUTTON}>
+                      Add branch
+                    </button>
+                  </div>
+                )}
                 <label className="block">
                   Semester
-                  <select required disabled={!branchId} value={semester} onChange={(e) => setSemester(e.target.value)} className={INPUT}>
+                  <select required disabled={!branchId || branchId === NEW} value={semester} onChange={(e) => setSemester(e.target.value)} className={INPUT}>
                     <option value="" disabled>Select semester</option>
                     {semesterOptions.map((n) => (
                       <option key={n} value={n}>Semester {n}</option>

@@ -39,6 +39,7 @@ export function AuthView({ onSuccess }: AuthViewProps) {
       if (nativeError) setError(nativeError.message);
       return;
     }
+    sessionStorage.setItem('attendance.oauthFrom', String(window.history.length));
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}` },
