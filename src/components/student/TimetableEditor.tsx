@@ -99,7 +99,7 @@ export function TimetableEditor({ profile, subjects, timetable, onDataChanged, o
             </div>
           ))}
           <form onSubmit={addSubject} className="flex gap-2">
-            <input aria-label="Subject name" placeholder="Subject name" maxLength={60} value={subjectName} onChange={(e) => setSubjectName(e.target.value)} className={INPUT} />
+            <input aria-label="Subject name" placeholder="Subject name" maxLength={60} value={subjectName} onChange={(e) => setSubjectName(e.target.value)} className={`${INPUT} min-w-0 flex-1`} />
             <button type="submit" disabled={busy} className={`${BUTTON} shrink-0`}>Add subject</button>
           </form>
 

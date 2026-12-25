@@ -122,6 +122,47 @@ BEGIN
 END;
 $$;
 
+-- A student adds a branch that is not listed yet; it stays in the list for everyone.
+ALTER TABLE public.branches
+  ADD COLUMN IF NOT EXISTS created_by UUID REFERENCES public.profiles(id) ON DELETE SET NULL;
+
+CREATE OR REPLACE FUNCTION public.add_branch(p_name TEXT)
+RETURNS UUID LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  v_name TEXT := trim(regexp_replace(coalesce(p_name, ''), '\s+', ' ', 'g'));
+  v_code TEXT;
+  v_id UUID;
+BEGIN
+  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Sign in required'; END IF;
+  SELECT id INTO v_id FROM public.branches
+  WHERE lower(name) = lower(v_name) OR lower(code) = lower(v_name) LIMIT 1;
+  IF v_id IS NOT NULL THEN RETURN v_id; END IF;
+  IF length(v_name) NOT BETWEEN 2 AND 60 THEN RAISE EXCEPTION 'Branch name must be 2 to 60 characters.'; END IF;
+  IF (SELECT count(*) FROM public.branches WHERE created_by = auth.uid()) >= 5 AND NOT public.is_admin() THEN
+    RAISE EXCEPTION 'You can add up to 5 branches.';
+  END IF;
+
+  -- Short code: the name itself when short, otherwise its initials.
+  IF length(v_name) <= 10 THEN
+    v_code := upper(v_name);
+  ELSE
+    SELECT upper(string_agg(left(word, 1), '' ORDER BY n)) INTO v_code
+    FROM regexp_split_to_table(v_name, ' ') WITH ORDINALITY AS w(word, n)
+    WHERE lower(word) NOT IN ('and', '&', 'of');
+    IF length(v_code) < 2 THEN v_code := upper(left(v_name, 10)); END IF;
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.branches WHERE upper(code) = v_code) THEN
+    v_code := left(v_code, 6) || '-' || upper(substr(md5(lower(v_name)), 1, 3));
+  END IF;
+
+  INSERT INTO public.branches (code, name, created_by) VALUES (v_code, v_name, auth.uid())
+  RETURNING id INTO v_id;
+  RETURN v_id;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.add_branch(TEXT) FROM public, anon;
+GRANT EXECUTE ON FUNCTION public.add_branch(TEXT) TO authenticated;
+
 REVOKE ALL ON FUNCTION public.add_college(TEXT), public.create_class(UUID, UUID, INT, TEXT, DATE),
   public.owns_class(UUID), public.official_college_id() FROM public, anon;
 GRANT EXECUTE ON FUNCTION public.add_college(TEXT), public.create_class(UUID, UUID, INT, TEXT, DATE),
