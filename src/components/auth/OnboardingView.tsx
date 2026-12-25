@@ -1,9 +1,13 @@
 import { Loader2 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
-import { listAcademicClasses, listColleges, updateStudentAcademicSetup } from '../../lib/attendanceService.ts';
+import {
+  listAcademicClasses,
+  listBranches,
+  listColleges,
+  updateStudentAcademicSetup,
+} from '../../lib/attendanceService.ts';
 import { supabase } from '../../lib/supabase.ts';
-import { formatClassLabel } from '../../shared/attendanceMath.ts';
-import type { AcademicClass, College, Profile } from '../../types/database.ts';
+import type { AcademicClass, Branch, College, Profile } from '../../types/database.ts';
 import { ErrorBanner } from '../ui/EmptyState.tsx';
 
 interface OnboardingViewProps {
@@ -15,11 +19,13 @@ interface OnboardingViewProps {
 const INPUT = 'mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-sm';
 const BUTTON = 'min-h-[44px] w-full rounded-lg bg-[#1D4ED8] px-4 text-sm font-semibold text-white disabled:opacity-50';
 const NEW = 'new';
+const SECTIONS = ['A', 'B', 'C', 'D', 'E'];
 
-/** Profile setup: college first, then a class (timetable) of that college. */
+/** Profile setup: college, branch, semester, then that class's timetable. */
 export function OnboardingView({ profile, todayStr, onComplete }: OnboardingViewProps) {
   const [colleges, setColleges] = useState<College[]>([]);
   const [classes, setClasses] = useState<AcademicClass[]>([]);
+  const [branches, setBranches] = useState<Branch[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -27,16 +33,19 @@ export function OnboardingView({ profile, todayStr, onComplete }: OnboardingView
   const [fullName, setFullName] = useState(profile.full_name || '');
   const [rollNumber, setRollNumber] = useState(profile.roll_number || '');
   const [collegeId, setCollegeId] = useState(profile.academic_classes?.college_id ?? '');
+  const [branchId, setBranchId] = useState(profile.academic_classes?.branch_id ?? '');
+  const [semester, setSemester] = useState(profile.academic_classes?.branch_id ? String(profile.academic_classes.semester) : '');
+  const [section, setSection] = useState(profile.academic_classes?.section ?? 'A');
   const [classId, setClassId] = useState(profile.class_id ?? '');
   const [collegeName, setCollegeName] = useState('');
-  const [title, setTitle] = useState('');
   const [startDate, setStartDate] = useState(todayStr);
 
   const load = async () => {
     setLoading(true);
     setError(null);
     try {
-      const [cols, cls] = await Promise.all([listColleges(), listAcademicClasses()]);
+      const [cols, cls, brs] = await Promise.all([listColleges(), listAcademicClasses(), listBranches()]);
+      setBranches(brs);
       setColleges(cols);
       setClasses(cls);
     } catch (err) {
@@ -51,8 +60,25 @@ export function OnboardingView({ profile, todayStr, onComplete }: OnboardingView
   }, []);
 
   const college = colleges.find((c) => c.id === collegeId);
-  const collegeClasses = classes.filter((c) => c.college_id === collegeId);
-  const creating = classId === NEW;
+  const isOfficial = Boolean(college?.is_official);
+  const collegeClasses = classes.filter((c) => c.college_id === collegeId && c.branch_id);
+
+  // The admin's college offers only what the admin has set up; other colleges offer everything.
+  const branchOptions = isOfficial
+    ? branches.filter((b) => collegeClasses.some((c) => c.branch_id === b.id))
+    : branches;
+  const branchClasses = collegeClasses.filter((c) => c.branch_id === branchId);
+  const semesterOptions = isOfficial
+    ? Array.from(new Set(branchClasses.map((c) => c.semester))).sort((a, b) => a - b)
+    : [1, 2, 3, 4, 5, 6, 7, 8];
+  const matches = branchClasses
+    .filter((c) => c.semester === Number(semester))
+    .sort((a, b) => b.academic_year.localeCompare(a.academic_year) || a.section.localeCompare(b.section));
+  const selected = isOfficial
+    ? (matches.find((c) => c.id === classId) ?? matches[0])
+    : matches.find((c) => c.section === section);
+  const ready = Boolean(college && branchId && semester);
+  const creating = ready && !isOfficial && !selected;
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
@@ -62,7 +88,9 @@ export function OnboardingView({ profile, todayStr, onComplete }: OnboardingView
       if (creating) {
         const { error: rpcError } = await supabase.rpc('create_class', {
           p_college: collegeId,
-          p_title: title,
+          p_branch: branchId,
+          p_semester: Number(semester),
+          p_section: section,
           p_start_date: startDate,
         });
         if (rpcError) throw new Error(rpcError.message);
@@ -73,15 +101,14 @@ export function OnboardingView({ profile, todayStr, onComplete }: OnboardingView
         onComplete(null);
         if (nameError) throw new Error(nameError.message);
       } else {
-        const selected = collegeClasses.find((c) => c.id === classId);
-        if (!selected) throw new Error('Select your class.');
+        if (!selected) throw new Error('Select your branch and semester.');
         onComplete(
           await updateStudentAcademicSetup({
             userId: profile.id,
             fullName,
             rollNumber,
             branchId: selected.branch_id,
-            classId,
+            classId: selected.id,
           }),
         );
       }
@@ -100,7 +127,8 @@ export function OnboardingView({ profile, todayStr, onComplete }: OnboardingView
     else {
       await load();
       setCollegeId(data as string);
-      setClassId('');
+      setBranchId('');
+      setSemester('');
       setCollegeName('');
     }
     setSaving(false);
@@ -135,7 +163,8 @@ export function OnboardingView({ profile, todayStr, onComplete }: OnboardingView
               value={collegeId}
               onChange={(e) => {
                 setCollegeId(e.target.value);
-                setClassId('');
+                setBranchId('');
+                setSemester('');
               }}
               className={INPUT}
             >
@@ -143,7 +172,7 @@ export function OnboardingView({ profile, todayStr, onComplete }: OnboardingView
               {colleges.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
-              <option value={NEW}>My college is not listed</option>
+              <option value={NEW}>+ Add your college</option>
             </select>
           </label>
 
@@ -161,31 +190,63 @@ export function OnboardingView({ profile, todayStr, onComplete }: OnboardingView
             college && (
               <>
                 <label className="block">
-                  Class timetable
-                  <select required value={classId} onChange={(e) => setClassId(e.target.value)} className={INPUT}>
-                    <option value="" disabled>Select class</option>
-                    {collegeClasses.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {formatClassLabel({ ...c, colleges: null })}
-                        {c.academic_year ? ` (${c.academic_year})` : ''}
-                      </option>
+                  Branch
+                  <select
+                    required
+                    value={branchId}
+                    onChange={(e) => {
+                      setBranchId(e.target.value);
+                      setSemester('');
+                    }}
+                    className={INPUT}
+                  >
+                    <option value="" disabled>Select branch</option>
+                    {branchOptions.map((b) => (
+                      <option key={b.id} value={b.id}>{b.code} — {b.name}</option>
                     ))}
-                    {!college.is_official && <option value={NEW}>Create my class timetable</option>}
                   </select>
                 </label>
+                <label className="block">
+                  Semester
+                  <select required disabled={!branchId} value={semester} onChange={(e) => setSemester(e.target.value)} className={INPUT}>
+                    <option value="" disabled>Select semester</option>
+                    {semesterOptions.map((n) => (
+                      <option key={n} value={n}>Semester {n}</option>
+                    ))}
+                  </select>
+                </label>
+                {ready && !isOfficial && (
+                  <label className="block">
+                    Section
+                    <select value={section} onChange={(e) => setSection(e.target.value)} className={INPUT}>
+                      {Array.from(new Set([...SECTIONS, ...matches.map((c) => c.section)])).map((x) => (
+                        <option key={x} value={x}>Section {x}</option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {ready && isOfficial && matches.length > 1 && (
+                  <label className="block">
+                    Section
+                    <select value={selected?.id} onChange={(e) => setClassId(e.target.value)} className={INPUT}>
+                      {matches.map((c) => (
+                        <option key={c.id} value={c.id}>Section {c.section} ({c.academic_year})</option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 {creating && (
                   <>
-                    <label className="block">
-                      Class name
-                      <input required minLength={3} maxLength={60} placeholder="e.g. CSE 3rd year A" value={title} onChange={(e) => setTitle(e.target.value)} className={INPUT} />
-                    </label>
+                    <p className="font-normal text-slate-500">
+                      No timetable for this class yet. Create it, then add subjects and timetable below.
+                    </p>
                     <label className="block">
                       Semester start date
                       <input type="date" required value={startDate} onChange={(e) => setStartDate(e.target.value)} className={INPUT} />
                     </label>
                   </>
                 )}
-                <button type="submit" disabled={saving} className={BUTTON}>
+                <button type="submit" disabled={saving || !ready} className={BUTTON}>
                   {creating ? 'Create class' : 'Save'}
                 </button>
               </>

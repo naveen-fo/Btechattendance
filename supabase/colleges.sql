@@ -81,19 +81,25 @@ END;
 $$;
 
 -- A student of another college creates a class that their classmates can select.
-CREATE OR REPLACE FUNCTION public.create_class(p_college UUID, p_title TEXT, p_start_date DATE)
+DROP FUNCTION IF EXISTS public.create_class(UUID, TEXT, DATE);
+CREATE OR REPLACE FUNCTION public.create_class(
+  p_college UUID, p_branch UUID, p_semester INT, p_section TEXT, p_start_date DATE
+)
 RETURNS UUID LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
   v_uid UUID := auth.uid();
+  v_section TEXT := upper(trim(coalesce(p_section, '')));
   v_class UUID;
 BEGIN
   IF v_uid IS NULL THEN RAISE EXCEPTION 'Sign in required'; END IF;
   IF NOT EXISTS (SELECT 1 FROM public.colleges WHERE id = p_college AND NOT is_official) THEN
     RAISE EXCEPTION 'Classes of this college are set by the admin.';
   END IF;
-  IF length(trim(coalesce(p_title, ''))) NOT BETWEEN 3 AND 60 THEN
-    RAISE EXCEPTION 'Class name must be 3 to 60 characters.';
+  IF NOT EXISTS (SELECT 1 FROM public.branches WHERE id = p_branch) THEN
+    RAISE EXCEPTION 'Select a branch.';
   END IF;
+  IF p_semester IS NULL OR p_semester NOT BETWEEN 1 AND 8 THEN RAISE EXCEPTION 'Select a semester.'; END IF;
+  IF length(v_section) NOT BETWEEN 1 AND 10 THEN RAISE EXCEPTION 'Select a section.'; END IF;
   IF p_start_date IS NULL OR p_start_date > CURRENT_DATE + 180 OR p_start_date < CURRENT_DATE - 365 THEN
     RAISE EXCEPTION 'Choose a start date within the last year or next 6 months.';
   END IF;
@@ -101,23 +107,24 @@ BEGIN
     RAISE EXCEPTION 'You can create up to 5 classes.';
   END IF;
   IF EXISTS (SELECT 1 FROM public.academic_classes
-             WHERE college_id = p_college AND lower(title) = lower(trim(p_title))) THEN
-    RAISE EXCEPTION 'This class already exists. Select it from the list.';
+             WHERE college_id = p_college AND branch_id = p_branch
+               AND semester = p_semester AND section = v_section) THEN
+    RAISE EXCEPTION 'This class already exists. Select it again.';
   END IF;
 
   INSERT INTO public.academic_classes
-    (college_id, branch_id, academic_year, year_of_study, semester, section, semester_start_date, owner_id, title)
-  VALUES (p_college, NULL, '', 1, 1, 'A', p_start_date, v_uid, trim(p_title))
+    (college_id, branch_id, academic_year, year_of_study, semester, section, semester_start_date, owner_id)
+  VALUES (p_college, p_branch, '', (p_semester + 1) / 2, p_semester, v_section, p_start_date, v_uid)
   RETURNING id INTO v_class;
 
-  UPDATE public.profiles SET class_id = v_class, branch_id = NULL WHERE id = v_uid;
+  UPDATE public.profiles SET class_id = v_class, branch_id = p_branch WHERE id = v_uid;
   RETURN v_class;
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.add_college(TEXT), public.create_class(UUID, TEXT, DATE),
+REVOKE ALL ON FUNCTION public.add_college(TEXT), public.create_class(UUID, UUID, INT, TEXT, DATE),
   public.owns_class(UUID), public.official_college_id() FROM public, anon;
-GRANT EXECUTE ON FUNCTION public.add_college(TEXT), public.create_class(UUID, TEXT, DATE),
+GRANT EXECUTE ON FUNCTION public.add_college(TEXT), public.create_class(UUID, UUID, INT, TEXT, DATE),
   public.owns_class(UUID), public.official_college_id() TO authenticated;
 
 NOTIFY pgrst, 'reload schema';
