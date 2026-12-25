@@ -69,3 +69,24 @@
 @keyframes rise{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:none}}
 @keyframes float{0%,100%{transform:perspective(800px) rotateX(0) translateY(0)}50%{transform:perspective(800px) rotateX(4deg) translateY(-8px)}}
 @media (prefers-reduced-motion: reduce){.wl *,.anim-flip,.btn-pop{animation:none!important}}
+
+/* Tablet */
+@media (min-width: 700px) {
+  .wl .wl-in { max-width: 720px; padding-left: 24px; padding-right: 24px; }
+  .wl .wl-actions { flex-direction: row; }
+  .wl ul { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .wl h1 { font-size: 36px; line-height: 40px; }
+  .wl-page .wl-in { max-width: 560px; }
+}
+
+/* Laptop and desktop */
+@media (min-width: 1024px) {
+  .wl .wl-in { max-width: 1120px; }
+  .wl .wl-cols { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 16px; }
+  .wl .wl-cols .wl-in { width: 100%; }
+  .wl h1 { font-size: 40px; line-height: 48px; }
+  .wl .wl-photo { margin-top: 0; }
+  .wl ul { grid-template-columns: repeat(4, 1fr); }
+  .wl li { flex-direction: column; }
+  .wl-page .wl-in { max-width: 560px; }
+}

@@ -58,6 +58,7 @@ export function WelcomeView({ onLogin }: { onLogin: () => void }) {
       </header>
 
       <div className="wl-hero">
+      <div className="wl-cols">
       <div className="wl-in">
         <p className="wl-kicker">FOR ENGINEERING STUDENTS ACROSS INDIA</p>
         <h1>
@@ -100,6 +101,7 @@ export function WelcomeView({ onLogin }: { onLogin: () => void }) {
 
       <div className="wl-in">
       <img className="wl-photo" src={`${base}img/students.jpg`} alt="Three college students studying with a laptop" width={720} height={409} />
+      </div>
       </div>
       </div>
 

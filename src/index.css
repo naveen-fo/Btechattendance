@@ -132,3 +132,8 @@ html.native main.min-h-screen:not(.wl) { padding-top: calc(32px + var(--top)); }
 
 /* Keep the bottom bar on its own layer so page animations never paint over it. */
 .tabbar { transform: translateZ(0); will-change: transform; }
+
+/* Tablet: keep the bottom tabs together in the middle instead of stretching them. */
+@media (min-width: 700px) and (max-width: 1023px) {
+  .tabbar > div { max-width: 640px; margin: 0 auto; }
+}
