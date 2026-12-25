@@ -775,7 +775,7 @@ export default function App() {
               </button>
             }
           />
-        ) : studentLoading && timetable.length === 0 && activeTab !== 'settings' ? (
+        ) : studentLoading && timetable.length === 0 && activeTab !== 'settings' && profile.academic_classes?.owner_id !== profile.id ? (
           <LoadingState rows={5} />
         ) : (
           <>
@@ -796,11 +796,11 @@ export default function App() {
                     setRecords([]);
                   }
                   setProfile(updated);
-                  notify('success', 'Profile saved.');
+                  notify('success', saved ? 'Profile saved.' : 'Class created. Add subjects and timetable below.');
                 }}
               />
             )}
-            {activeTab === 'settings' && (
+            {(activeTab === 'settings' || activeTab === 'timetable') && (
               <TimetableEditor
                 profile={profile}
                 subjects={subjects}

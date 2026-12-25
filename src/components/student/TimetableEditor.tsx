@@ -89,7 +89,7 @@ export function TimetableEditor({ profile, subjects, timetable, onDataChanged, o
   return (
     <>
       <div className={CARD}>
-          <h2 className="text-lg font-bold">1. Subjects</h2>
+          <h2 className="text-lg font-bold">Add subjects</h2>
           {subjects.map((s) => (
             <div key={s.id} className="flex items-center justify-between text-sm">
               <span>{s.name}</span>
@@ -100,39 +100,36 @@ export function TimetableEditor({ profile, subjects, timetable, onDataChanged, o
           ))}
           <form onSubmit={addSubject} className="flex gap-2">
             <input aria-label="Subject name" placeholder="Subject name" maxLength={60} value={subjectName} onChange={(e) => setSubjectName(e.target.value)} className={INPUT} />
-            <button type="submit" disabled={busy} className={BUTTON}>Add</button>
+            <button type="submit" disabled={busy} className={`${BUTTON} shrink-0`}>Add subject</button>
           </form>
 
-          {subjects.length > 0 && (
-            <>
-              <h2 className="pt-3 text-lg font-bold">2. Timetable</h2>
-              {timetable.map((t) => (
-                <div key={t.id} className="flex items-center justify-between gap-2 text-sm">
-                  <span>
-                    {WORKING_DAYS.find((d) => d.value === t.day_of_week)?.short} · {formatShortTime(t.start_time)} · {t.subjects?.name}
-                  </span>
-                  <button type="button" aria-label="Delete period" disabled={busy} onClick={() => remove('this period', () => deleteTimetableSlot(t.id))} className="min-h-[40px] px-2 text-red-700">
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
+          <h2 className="pt-3 text-lg font-bold">Add timetable</h2>
+          {subjects.length === 0 && <p className="text-sm text-slate-500">Add a subject first.</p>}
+          {timetable.map((t) => (
+            <div key={t.id} className="flex items-center justify-between gap-2 text-sm">
+              <span>
+                {WORKING_DAYS.find((d) => d.value === t.day_of_week)?.short} · {formatShortTime(t.start_time)} · {t.subjects?.name}
+              </span>
+              <button type="button" aria-label="Delete period" disabled={busy} onClick={() => remove('this period', () => deleteTimetableSlot(t.id))} className="min-h-[40px] px-2 text-red-700">
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </div>
+          ))}
+          <form onSubmit={addPeriod} className="grid grid-cols-2 gap-2">
+            <select aria-label="Day" value={slot.day} onChange={(e) => setSlot({ ...slot, day: Number(e.target.value) })} className={INPUT}>
+              {WORKING_DAYS.map((d) => (
+                <option key={d.value} value={d.value}>{d.label}</option>
               ))}
-              <form onSubmit={addPeriod} className="grid grid-cols-2 gap-2">
-                <select aria-label="Day" value={slot.day} onChange={(e) => setSlot({ ...slot, day: Number(e.target.value) })} className={INPUT}>
-                  {WORKING_DAYS.map((d) => (
-                    <option key={d.value} value={d.value}>{d.label}</option>
-                  ))}
-                </select>
-                <select aria-label="Subject" value={slot.subjectId || subjects[0]?.id} onChange={(e) => setSlot({ ...slot, subjectId: e.target.value })} className={INPUT}>
-                  {subjects.map((s) => (
-                    <option key={s.id} value={s.id}>{s.name}</option>
-                  ))}
-                </select>
-                <input aria-label="Start time" type="time" required value={slot.start} onChange={(e) => setSlot({ ...slot, start: e.target.value })} className={INPUT} />
-                <input aria-label="End time" type="time" required value={slot.end} onChange={(e) => setSlot({ ...slot, end: e.target.value })} className={INPUT} />
-                <button type="submit" disabled={busy} className={`${BUTTON} col-span-2`}>Add period</button>
-              </form>
-            </>
-          )}
+            </select>
+            <select aria-label="Subject" value={slot.subjectId || subjects[0]?.id} onChange={(e) => setSlot({ ...slot, subjectId: e.target.value })} className={INPUT}>
+              {subjects.map((s) => (
+                <option key={s.id} value={s.id}>{s.name}</option>
+              ))}
+            </select>
+            <input aria-label="Start time" type="time" required value={slot.start} onChange={(e) => setSlot({ ...slot, start: e.target.value })} className={INPUT} />
+            <input aria-label="End time" type="time" required value={slot.end} onChange={(e) => setSlot({ ...slot, end: e.target.value })} className={INPUT} />
+            <button type="submit" disabled={busy || subjects.length === 0} className={`${BUTTON} col-span-2`}>Add timetable</button>
+          </form>
         </div>
     </>
   );
