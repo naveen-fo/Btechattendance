@@ -1,5 +1,6 @@
 import type { User } from '@supabase/supabase-js';
 import {
+  Calculator,
   AlertCircle,
   BookOpen,
   Building2,
@@ -33,6 +34,7 @@ import { SignedOut } from './components/welcome/SignedOut.tsx';
 import { Avatar } from './components/ui/Avatar.tsx';
 import { AppShell, type NavItem } from './components/layout/AppShell.tsx';
 import { SchemaSetupView } from './components/setup/SchemaSetupView.tsx';
+import { BunkCalculator } from './components/student/BunkCalculator.tsx';
 import { TimetableEditor } from './components/student/TimetableEditor.tsx';
 import { MonthlyReport } from './components/student/MonthlyReport.tsx';
 import { StudentDashboard } from './components/student/StudentDashboard.tsx';
@@ -113,6 +115,7 @@ const STUDENT_NAV: NavItem[] = [
   { id: 'timetable', label: 'Timetable', shortLabel: 'Timetable', icon: CalendarClock },
   { id: 'subjects', label: 'Subjects', shortLabel: 'Subjects', icon: BookOpen },
   { id: 'report', label: 'Monthly Report', shortLabel: 'Report', icon: CalendarDays },
+  { id: 'bunk', label: 'Bunk Calculator', shortLabel: 'Bunk', icon: Calculator, menuOnly: true },
   { id: 'settings', label: 'Profile', shortLabel: 'Profile', icon: Settings },
 ];
 
@@ -132,6 +135,7 @@ const STUDENT_TITLES: Record<string, string> = {
   timetable: 'Semester Timetable',
   subjects: 'Subject Attendance',
   report: 'Monthly Report',
+  bunk: 'Bunk Calculator',
   settings: 'Profile',
 };
 
@@ -874,6 +878,15 @@ export default function App() {
                 onOpenReport={() => selectTab('report')}
               />
             )}
+            {activeTab === 'bunk' &&
+              (summary.totalConducted > 0 ? (
+                <BunkCalculator summary={summary} alwaysOpen />
+              ) : (
+                <EmptyState
+                  title="No classes yet"
+                  description="The bunk calculator appears after your first conducted class."
+                />
+              ))}
             {activeTab === 'timetable' && (
               <StudentTimetable profile={profile} todayStr={todayStr} timetable={timetable} />
             )}
