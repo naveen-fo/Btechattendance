@@ -1,9 +1,11 @@
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
+import { setupInstalledBackExit } from './lib/backExit.ts';
 import { isNative, setupNative } from './lib/native.ts';
 import './index.css';
 
 setupNative();
+if (!isNative) setupInstalledBackExit();
 
 // A page restored from the back/forward cache still shows its old sign-in state.
 window.addEventListener('pageshow', (e) => {
