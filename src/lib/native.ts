@@ -1,6 +1,7 @@
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { Capacitor } from '@capacitor/core';
+import { nativeBack } from './backExit.ts';
 import { supabase } from './supabase.ts';
 
 /** True inside the Android app, false on the website. */
@@ -39,9 +40,6 @@ export function setupNative() {
   if (!isNative) return;
   document.documentElement.classList.add('native');
   App.addListener('appUrlOpen', ({ url }) => void finishSignIn(url));
-  // Back steps through the app's screens and leaves only from the first one.
-  App.addListener('backButton', ({ canGoBack }) => {
-    if (canGoBack) window.history.back();
-    else App.exitApp();
-  });
+  // Back steps through the app's screens; on the first one it takes two presses to leave.
+  App.addListener('backButton', ({ canGoBack }) => nativeBack(canGoBack, () => void App.exitApp()));
 }

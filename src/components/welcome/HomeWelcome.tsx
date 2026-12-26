@@ -1,4 +1,5 @@
 import './welcome.css';
+import { CalendarCheck, CalendarDays, CalendarOff, ChartColumn, LayoutDashboard, UserRound } from 'lucide-react';
 import type { Profile } from '../../types/database.ts';
 import { Avatar } from '../ui/Avatar.tsx';
 
@@ -13,18 +14,18 @@ interface HomeWelcomeProps {
 export function HomeWelcome({ profile, avatarUrl, percentage, onOpen }: HomeWelcomeProps) {
   const cards =
     profile.role === 'admin'
-      ? [
-          ['overview', 'Open dashboard', 'bg-amber-100'],
-          ['timetable', 'Timetable', 'bg-emerald-100'],
-          ['holidays', 'Holidays', 'bg-rose-100'],
-          ['settings', 'My profile', 'bg-sky-100'],
-        ]
-      : [
-          ['dashboard', 'Today\'s classes', 'bg-amber-100'],
-          ['timetable', 'Timetable', 'bg-emerald-100'],
-          ['report', 'Monthly report', 'bg-rose-100'],
-          ['settings', profile.class_id ? 'My profile' : 'Choose class', 'bg-sky-100'],
-        ];
+      ? ([
+          ['overview', 'Open dashboard', LayoutDashboard, 'card3d-orange'],
+          ['timetable', 'Timetable', CalendarDays, 'card3d-green'],
+          ['holidays', 'Holidays', CalendarOff, 'card3d-pink'],
+          ['settings', 'My profile', UserRound, 'card3d-blue'],
+        ] as const)
+      : ([
+          ['dashboard', 'Today\'s classes', CalendarCheck, 'card3d-orange'],
+          ['timetable', 'Timetable', CalendarDays, 'card3d-green'],
+          ['report', 'Monthly report', ChartColumn, 'card3d-pink'],
+          ['settings', profile.class_id ? 'My profile' : 'Choose class', UserRound, 'card3d-blue'],
+        ] as const);
 
   return (
     <main className="wl-home flex min-h-screen flex-col px-4 pb-14 pt-4 text-slate-900" style={{ minHeight: '100dvh' }}>
@@ -40,14 +41,12 @@ export function HomeWelcome({ profile, avatarUrl, percentage, onOpen }: HomeWelc
             </p>
           )}
         </div>
-        <div className="mt-4 grid flex-1 auto-rows-fr grid-cols-2 gap-3 md:grid-cols-4">
-          {cards.map(([tab, label, color]) => (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => onOpen(tab)}
-              className={`btn-pop min-h-24 rounded-2xl p-4 text-base font-bold text-slate-900 ${color}`}
-            >
+        <div className="mt-5 grid flex-1 auto-rows-fr grid-cols-2 gap-x-3 gap-y-5 pb-2 md:grid-cols-4">
+          {cards.map(([tab, label, Icon, color]) => (
+            <button key={tab} type="button" onClick={() => onOpen(tab)} className={`card3d ${color}`}>
+              <span className="card3d-icon">
+                <Icon aria-hidden="true" className="h-8 w-8" strokeWidth={2.4} />
+              </span>
               {label}
             </button>
           ))}

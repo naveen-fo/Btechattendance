@@ -181,26 +181,33 @@ export default function App() {
   const [entered, setEntered] = useState(() => Boolean(window.history.state?.app));
   const pendingTabRef = useRef<string | null>(null);
 
-  // History is only ever welcome page -> app, so back goes: tab, welcome page, close.
+  const homeTab = profile?.role === 'admin' ? 'overview' : 'dashboard';
+
+  // History is welcome page -> home tab -> one other tab, so back goes: home, welcome page.
   const selectTab = useCallback((id: string) => {
     const state = window.history.state;
     if (state?.menu) {
       pendingTabRef.current = id; // applied once the menu entry has been popped
       window.history.back();
-    } else if (state?.app) window.history.replaceState({ app: true, tab: id }, '');
-    else window.history.pushState({ app: true, tab: id }, '');
+      return;
+    }
+    if (!state?.app) {
+      window.history.pushState({ app: true, tab: homeTab }, '');
+      if (id !== homeTab) window.history.pushState({ app: true, tab: id }, '');
+    } else if (id === homeTab) {
+      if (state.tab !== homeTab) window.history.back();
+    } else if (state.tab === homeTab) window.history.pushState({ app: true, tab: id }, '');
+    else window.history.replaceState({ app: true, tab: id }, '');
     setActiveTab(id);
     window.scrollTo(0, 0);
-  }, []);
+  }, [homeTab]);
 
-  const homeTab = profile?.role === 'admin' ? 'overview' : 'dashboard';
   useEffect(() => {
     const onPop = (e: PopStateEvent) => {
       const pending = pendingTabRef.current;
       pendingTabRef.current = null;
       if (pending && e.state?.app) {
-        window.history.replaceState({ app: true, tab: pending }, '');
-        setActiveTab(pending);
+        selectTab(pending);
         return;
       }
       setEntered(Boolean(e.state?.app));
@@ -208,7 +215,7 @@ export default function App() {
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
-  }, [homeTab]);
+  }, [homeTab, selectTab]);
 
   const inFlightProfileUidRef = useRef<string | null>(null);
   const currentSessionUidRef = useRef<string | null>(null);
@@ -484,7 +491,9 @@ export default function App() {
 
   const handleSignOut = async () => {
     const state = window.history.state;
-    if (state?.app) window.history.go(state.menu ? -2 : -1);
+    if (state?.app) {
+      window.history.go(-(1 + (state.tab === homeTab ? 0 : 1) + (state.menu ? 1 : 0)));
+    }
     await supabase.auth.signOut();
     setEntered(false);
     inFlightProfileUidRef.current = null;
@@ -497,10 +506,8 @@ export default function App() {
   };
 
   const openFromWelcome = (tab: string) => {
-    window.history.pushState({ app: true, tab }, '');
-    setActiveTab(tab);
+    selectTab(tab);
     setEntered(true);
-    window.scrollTo(0, 0);
   };
 
   const [deleting, setDeleting] = useState(false);
