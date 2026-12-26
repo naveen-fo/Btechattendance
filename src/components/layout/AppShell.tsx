@@ -8,6 +8,8 @@ export interface NavItem {
   label: string;
   shortLabel: string;
   icon: LucideIcon;
+  /** Listed in the menu and sidebar, not in the bottom tab bar. */
+  menuOnly?: boolean;
 }
 
 interface AppShellProps {
@@ -43,6 +45,7 @@ export function AppShell({
         ? `${profile.branches?.code ?? profile.academic_classes.branches?.code ?? ''} · Sem ${profile.academic_classes.semester} · Sec ${profile.academic_classes.section}`
         : profile.email;
 
+  const tabItems = navItems.filter((item) => !item.menuOnly);
   const [menuOpen, setMenuOpen] = useState(false);
 
   // The back button closes the menu.
@@ -209,9 +212,9 @@ export function AppShell({
       >
         <div
           className="grid h-[68px] items-center gap-1 px-1"
-          style={{ gridTemplateColumns: `repeat(${navItems.length}, minmax(0, 1fr))` }}
+          style={{ gridTemplateColumns: `repeat(${tabItems.length}, minmax(0, 1fr))` }}
         >
-          {navItems.map((item) => {
+          {tabItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (

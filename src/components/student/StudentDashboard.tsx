@@ -16,6 +16,7 @@ import type {
 } from '../../types/database.ts';
 import { EmptyState } from '../ui/EmptyState.tsx';
 import { ProgressRing } from '../ui/ProgressRing.tsx';
+import { BunkCalculator } from './BunkCalculator.tsx';
 
 interface StudentDashboardProps {
   profile: Profile;
@@ -89,6 +90,8 @@ export function StudentDashboard({
   return (
     <div className="space-y-8">
       <img src={`${import.meta.env.BASE_URL}img/banner.svg`} alt="Every class counts" width={960} height={240} className="h-auto w-full" />
+
+      <BunkCalculator summary={summary} />
 
       {/* Student Profile & Overall Attendance Hero Band */}
       <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
