@@ -15,7 +15,7 @@ function calcMessage(total: number, attended: number) {
   const percent = ((attended / total) * 100).toFixed(1);
   if (attended * 100 >= TARGET * total) {
     const canMiss = Math.floor((attended * 100) / TARGET - total);
-    return `${percent}%. You can miss ${canMiss} more classes and stay at ${TARGET}%.`;
+    return `${percent}%. Nuvvu ${canMiss} classes bunk kottachu, ayina ${TARGET}% untundi.`;
   }
   const needed = Math.ceil((TARGET * total - 100 * attended) / (100 - TARGET));
   return `${percent}%. Attend the next ${needed} classes to reach ${TARGET}%.`;

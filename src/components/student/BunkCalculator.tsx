@@ -18,7 +18,7 @@ function message(present: number, total: number, target: number) {
   const { canMiss, mustAttend } = bunkStatus(present, total, target);
   const classes = (n: number) => `${n} class${n === 1 ? '' : 'es'}`;
   if (mustAttend > 0) return { text: `Attend next ${classes(mustAttend)}`, tone: 'text-red-700' };
-  if (canMiss > 0) return { text: `Can miss ${classes(canMiss)}`, tone: 'text-emerald-700' };
+  if (canMiss > 0) return { text: `Nuvvu ${classes(canMiss)} bunk kottachu`, tone: 'text-emerald-700' };
   return { text: "Don't miss the next class", tone: 'text-amber-700' };
 }
 
@@ -34,7 +34,7 @@ export function BunkCalculator({ summary }: { summary: OverallAttendanceSummary 
   ];
 
   return (
-    <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+    <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-base font-semibold">Bunk calculator</h3>
         <label className="text-sm text-slate-600">

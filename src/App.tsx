@@ -33,7 +33,6 @@ import { SignedOut } from './components/welcome/SignedOut.tsx';
 import { Avatar } from './components/ui/Avatar.tsx';
 import { AppShell, type NavItem } from './components/layout/AppShell.tsx';
 import { SchemaSetupView } from './components/setup/SchemaSetupView.tsx';
-import { BunkCalculator } from './components/student/BunkCalculator.tsx';
 import { TimetableEditor } from './components/student/TimetableEditor.tsx';
 import { MonthlyReport } from './components/student/MonthlyReport.tsx';
 import { StudentDashboard } from './components/student/StudentDashboard.tsx';
@@ -875,7 +874,6 @@ export default function App() {
                 onOpenReport={() => selectTab('report')}
               />
             )}
-            {activeTab === 'dashboard' && <BunkCalculator summary={summary} />}
             {activeTab === 'timetable' && (
               <StudentTimetable profile={profile} todayStr={todayStr} timetable={timetable} />
             )}
